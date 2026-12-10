@@ -154,7 +154,7 @@ public class SiteServer {
                 main{text-align:center;padding:2rem}h1{font-size:1.5rem;font-weight:600;margin:0 0 .5rem}
                 p{color:#a1a1a1;margin:0 0 1.5rem}a{color:#ededed;font-size:.875rem}</style></head>
                 <body><main><h1>%1$s</h1><p>%2$s</p><a href="%3$s">Go to dashboard →</a></main></body></html>
-                """.formatted(HtmlUtils.htmlEscape(title), HtmlUtils.htmlEscape(message), sites.appOrigin());
+                """.formatted(HtmlUtils.htmlEscape(title), HtmlUtils.htmlEscape(message), HtmlUtils.htmlEscape(sites.dashboardUrl()));
         res.setStatus(status);
         res.setContentType("text/html;charset=UTF-8");
         res.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");

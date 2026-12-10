@@ -79,6 +79,7 @@ public class DeploymentProcessor {
             d.setStatus(DeploymentStatus.UPLOADING);
             d.log("Uploading to s3://" + storage.bucket() + "/" + d.s3Prefix());
             d = deployments.save(d);
+            storage.ensureBucket();
             uploadStarted = true;
             upload(d, site.files());
             d.log("Uploaded " + site.files().size() + " files");

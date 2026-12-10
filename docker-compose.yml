@@ -4,11 +4,15 @@ services:
   s3:
     image: adobe/s3mock:latest
     container_name: minis3-s3mock
+    # The image runs as a non-root user that cannot write to the mounted volume.
+    user: root
     ports:
       - "9090:9090"
     environment:
-      - retainFilesOnExit=true
-      - root=/data
+      # Keep uploaded sites across container restarts (otherwise the H2 database
+      # would still list deployments whose files are gone).
+      - COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT=true
+      - COM_ADOBE_TESTING_S3MOCK_STORE_ROOT=/data
     volumes:
       - s3data:/data
 

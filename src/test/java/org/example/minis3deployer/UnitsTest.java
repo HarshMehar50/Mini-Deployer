@@ -43,10 +43,10 @@ class UnitsTest {
 
     @Test
     void siteOrigins() {
-        var sites = new DeployerProperties.Sites("localhost", "http", 8080, true);
+        var sites = new DeployerProperties.Sites("localhost", "http", 8080, true, "");
         assertThat(sites.siteOrigin("blog")).isEqualTo("http://blog.localhost:8080");
         assertThat(sites.appOrigin()).isEqualTo("http://localhost:8080");
-        var prod = new DeployerProperties.Sites("deploy.example.com", "https", 443, true);
+        var prod = new DeployerProperties.Sites("deploy.example.com", "https", 443, true, "");
         assertThat(prod.siteOrigin("blog")).isEqualTo("https://blog.deploy.example.com");
     }
 }
