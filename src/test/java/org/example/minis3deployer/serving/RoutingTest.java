@@ -11,7 +11,7 @@ class RoutingTest {
 
     private final DeployerProperties props = new DeployerProperties(
             new DeployerProperties.S3("b", "us-east-1", null, false, null, null, false, false),
-            new DeployerProperties.Sites("localhost", "http", 8080, true),
+            new DeployerProperties.Sites("localhost", "http", 8080, true, "http://localhost:5173"),
             new DeployerProperties.Upload(10, 10, 1),
             new DeployerProperties.Cors(List.of()));
 

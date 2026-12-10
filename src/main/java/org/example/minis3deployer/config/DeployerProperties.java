@@ -29,7 +29,9 @@ public record DeployerProperties(
             @DefaultValue("localhost") String baseDomain,
             @DefaultValue("http") String scheme,
             @DefaultValue("8080") int publicPort,
-            @DefaultValue("true") boolean spaFallback
+            @DefaultValue("true") boolean spaFallback,
+            /* Where the React dashboard lives; linked from the site error pages. */
+            @DefaultValue("http://localhost:5173") String dashboardUrl
     ) {
         /** Origin for a subdomain site, e.g. http://my-app.localhost:8080 */
         public String siteOrigin(String subdomain) {

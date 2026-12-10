@@ -68,6 +68,16 @@ public class S3StorageService {
         }
     }
 
+    /** Creates the bucket if it vanished (e.g. the local S3 mock was reset) and creation is allowed. */
+    public synchronized void ensureBucket() {
+        if (!bucketExists()) {
+            if (!config.createBucket()) {
+                throw new IllegalStateException("S3 bucket '" + bucket() + "' does not exist");
+            }
+            createBucket();
+        }
+    }
+
     public void createBucket() {
         CreateBucketRequest.Builder request = CreateBucketRequest.builder().bucket(bucket());
         // us-east-1 is the default and must NOT be sent as a location constraint.
