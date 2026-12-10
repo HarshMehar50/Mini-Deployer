@@ -1,0 +1,16 @@
+# Local S3-compatible storage for development (no AWS account needed).
+# Start: docker compose up -d   then run the app with the "local" profile.
+services:
+  s3:
+    image: adobe/s3mock:latest
+    container_name: minis3-s3mock
+    ports:
+      - "9090:9090"
+    environment:
+      - retainFilesOnExit=true
+      - root=/data
+    volumes:
+      - s3data:/data
+
+volumes:
+  s3data:

@@ -1,0 +1,117 @@
+### miniS3Deployer: API walkthrough for the IntelliJ HTTP Client
+### Run the requests top to bottom (click the ▶ in the gutter). IDs are captured and reused automatically.
+### Prerequisites: `docker compose up -d` and the app running with the "local" profile.
+
+@host = http://localhost:8080
+
+### 1. Health check
+GET {{host}}/api/health
+
+### 2. System info: storageReachable should be true
+GET {{host}}/api/system
+
+### 3. Create a project (slug is generated from the name: "hello")
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "Hello",
+  "slug": "hello"
+}
+
+> {%
+    client.test("project created", () => client.assert(response.status === 201, "status " + response.status));
+    client.global.set("projectId", response.body.id);
+%}
+
+### 4. List projects
+GET {{host}}/api/projects
+
+### 5. Deploy the sample site (zip upload)
+POST {{host}}/api/projects/{{projectId}}/deployments
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="hello-site.zip"
+Content-Type: application/zip
+
+< ./samples/hello-site.zip
+--boundary
+Content-Disposition: form-data; name="message"
+
+First deploy
+--boundary--
+
+> {%
+    client.test("deployment queued", () => client.assert(response.status === 202, "status " + response.status));
+    client.global.set("deploymentId", response.body.id);
+%}
+
+### 6. Deployment status (re-run until status is READY; takes about a second)
+GET {{host}}/api/deployments/{{deploymentId}}
+
+### 7. Deployment logs
+GET {{host}}/api/deployments/{{deploymentId}}/logs
+
+### 8. Fetch the live site by subdomain (same as opening http://hello.localhost:8080 in a browser)
+GET {{host}}/
+Host: hello.localhost:8080
+
+### 9. SPA fallback: an unknown route returns index.html
+GET {{host}}/some/client/route
+Host: hello.localhost:8080
+
+### 10. Missing asset returns 404 (not index.html)
+GET {{host}}/assets/does-not-exist.js
+Host: hello.localhost:8080
+
+### 11. Path-based URL
+GET {{host}}/sites/hello/
+
+### 12. Immutable preview URL of this exact deployment
+GET {{host}}/preview/{{deploymentId}}/
+
+### 13. Deploy again (second version), then list the history
+POST {{host}}/api/projects/{{projectId}}/deployments
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="hello-site.zip"
+Content-Type: application/zip
+
+< ./samples/hello-site.zip
+--boundary--
+
+> {% client.global.set("deploymentId2", response.body.id); %}
+
+### 14. Deployment history (newest first, "active" shows which one is live)
+GET {{host}}/api/projects/{{projectId}}/deployments
+
+### 15. Rollback: make the first deployment live again
+POST {{host}}/api/projects/{{projectId}}/deployments/{{deploymentId}}/promote
+
+### 16. Delete the now-inactive second deployment (removes its S3 files)
+DELETE {{host}}/api/deployments/{{deploymentId2}}
+
+### 17. Error case: deleting the live deployment returns 409
+DELETE {{host}}/api/deployments/{{deploymentId}}
+
+### 18. Error case: uploading a non-zip returns 400
+POST {{host}}/api/projects/{{projectId}}/deployments
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="index.html"
+Content-Type: text/html
+
+< ./samples/hello-site/dist/index.html
+--boundary--
+
+### 19. Rename the project
+PATCH {{host}}/api/projects/{{projectId}}
+Content-Type: application/json
+
+{ "name": "Hello World" }
+
+### 20. Delete the project (and all its files in S3)
+DELETE {{host}}/api/projects/{{projectId}}
