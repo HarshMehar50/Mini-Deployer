@@ -42,6 +42,19 @@ class UnitsTest {
     }
 
     @Test
+    void onlyRealContentHashesAreImmutable() {
+        for (String hashed : new String[]{"index-B3x9kQ2a.js", "main.4f8a2c1d.css", "chunk-7QK2M4XA.js",
+                "logo.5d5d9eefa31e5e13a6610d9fa7a283bb.svg"}) {
+            assertThat(ContentTypes.cacheControlFor("assets/" + hashed)).as(hashed).contains("immutable");
+        }
+        for (String plain : new String[]{"hero-background.png", "my-component.js", "jquery-validation.js",
+                "report-20240115.pdf", "photo-1920x1080.jpg", "bg-1024x768.png", "page-section2.css",
+                "page-Section2.css", "IMG-PICTURE2.png", "my-LightBox.js"}) {
+            assertThat(ContentTypes.cacheControlFor("assets/" + plain)).as(plain).isEqualTo("public, max-age=3600");
+        }
+    }
+
+    @Test
     void siteOrigins() {
         var sites = new DeployerProperties.Sites("localhost", "http", 8080, true, "");
         assertThat(sites.siteOrigin("blog")).isEqualTo("http://blog.localhost:8080");

@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,15 +81,26 @@ public class DeploymentService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store upload");
         }
 
-        processor.process(d.getId(), archive);
+        try {
+            processor.process(d.getId(), archive);
+        } catch (TaskRejectedException e) {
+            // Nothing will ever pick this one up, so don't leave it QUEUED.
+            deleteQuietly(archive);
+            d.markFailed("Too many deployments in progress");
+            deployments.save(d);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Too many deployments in progress. Try again in a moment.");
+        }
         log.info("Queued deployment {} for project '{}'", d.getId(), project.getSlug());
         return mapper.toResponse(d, project);
     }
 
     @Transactional(readOnly = true)
     public List<DeploymentResponse> list(UUID projectId) {
+        // Deployments first: one that shows as READY here is then guaranteed to have its "active" flag up to date.
+        List<Deployment> found = deployments.findByProjectIdOrderByCreatedAtDesc(projectId);
         Project project = projectService.find(projectId);
-        return deployments.findByProjectIdOrderByCreatedAtDesc(projectId).stream()
+        return found.stream()
                 .map(d -> mapper.toResponse(d, project))
                 .toList();
     }
@@ -108,7 +120,7 @@ public class DeploymentService {
     /** Makes a READY deployment the live one: used both for rollback and roll-forward. Instant, no re-upload. */
     @Transactional
     public ProjectResponse promote(UUID projectId, UUID deploymentId) {
-        Project project = projectService.find(projectId);
+        Project project = projectService.findForUpdate(projectId);
         Deployment d = find(deploymentId);
         if (!d.getProjectId().equals(projectId)) {
             throw ApiException.notFound("Deployment");
@@ -154,6 +166,14 @@ public class DeploymentService {
 
     private Deployment find(UUID id) {
         return deployments.findById(id).orElseThrow(() -> ApiException.notFound("Deployment"));
+    }
+
+    private static void deleteQuietly(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            log.warn("Could not delete temp file {}", file, e);
+        }
     }
 
     private static void validateArchive(MultipartFile file) {

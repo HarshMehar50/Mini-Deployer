@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // In dev, /api calls are proxied to the Spring Boot backend, so no CORS setup is needed.
-const backend = process.env.BACKEND_URL ?? 'http://localhost:8080';
+const backend = process.env.BACKEND_URL ?? 'http://localhost:8085';
 
 export default defineConfig({
   plugins: [react()],

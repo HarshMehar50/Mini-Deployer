@@ -44,7 +44,8 @@ export function ProjectPage() {
     const d = deployments.find((x) => x.id === watching);
     if (d && !isInProgress(d.status)) {
       setWatching(null);
-      if (d.status === 'READY') toast.success(`Deployed in ${formatDuration(d.durationMs)} and live`);
+      if (d.status === 'READY' && !d.active) toast.success('Deployed, but not made live: a newer deployment finished first');
+      else if (d.status === 'READY') toast.success(`Deployed in ${formatDuration(d.durationMs)} and live`);
       else toast.error(`Deployment failed: ${d.errorMessage ?? 'unknown error'}`);
     }
   }, [deployments, watching, toast]);

@@ -94,10 +94,11 @@ public class SiteServer {
             } catch (S3StorageService.NotModifiedException e) {
                 res.setStatus(304);
                 res.setHeader(HttpHeaders.ETAG, ifNoneMatch);
+                res.setHeader(HttpHeaders.CACHE_CONTROL, ContentTypes.cacheControlFor(key));
                 return;
             }
             boolean notFoundPage = key.equals("404.html") && !path.equals("404.html");
-            write(object, notFoundPage ? 404 : 200, d, req, res);
+            write(object, key, notFoundPage ? 404 : 200, d, req, res);
             return;
         }
         sendMessage(res, 404, "404 — Page not found", "/" + path + " does not exist in this deployment.");
@@ -126,7 +127,7 @@ public class SiteServer {
         return keys;
     }
 
-    private void write(ResponseInputStream<GetObjectResponse> object, int status, Deployment d,
+    private void write(ResponseInputStream<GetObjectResponse> object, String key, int status, Deployment d,
                        HttpServletRequest req, HttpServletResponse res) throws IOException {
         try (InputStream in = object) {
             GetObjectResponse meta = object.response();
@@ -134,7 +135,8 @@ public class SiteServer {
             if (meta.contentType() != null) res.setContentType(meta.contentType());
             if (meta.contentLength() != null) res.setContentLengthLong(meta.contentLength());
             if (meta.eTag() != null && status == 200) res.setHeader(HttpHeaders.ETAG, meta.eTag());
-            if (meta.cacheControl() != null) res.setHeader(HttpHeaders.CACHE_CONTROL, meta.cacheControl());
+            // Computed here rather than read from S3 so that rule changes also apply to existing deployments.
+            res.setHeader(HttpHeaders.CACHE_CONTROL, ContentTypes.cacheControlFor(key));
             if (meta.lastModified() != null) res.setDateHeader(HttpHeaders.LAST_MODIFIED, meta.lastModified().toEpochMilli());
             res.setHeader("X-Deployment-Id", d.getId().toString());
             res.setHeader("X-Content-Type-Options", "nosniff");

@@ -9,7 +9,7 @@ export class ApiError extends Error {
   }
 }
 
-const OFFLINE = 'Cannot reach the server. Is the backend running on port 8080?';
+const OFFLINE = 'Cannot reach the server. Is the backend running on port 8085?';
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };

@@ -71,7 +71,8 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse rename(UUID id, UpdateProjectRequest request) {
-        Project project = find(id);
+        // Locked: saving writes the whole row, which could otherwise undo a deployment going live right now.
+        Project project = findForUpdate(id);
         project.setName(request.name().trim());
         return toResponse(projects.save(project));
     }
@@ -93,6 +94,10 @@ public class ProjectService {
 
     Project find(UUID id) {
         return projects.findById(id).orElseThrow(() -> ApiException.notFound("Project"));
+    }
+
+    Project findForUpdate(UUID id) {
+        return projects.findByIdForUpdate(id).orElseThrow(() -> ApiException.notFound("Project"));
     }
 
     private ProjectResponse toResponse(Project p) {
