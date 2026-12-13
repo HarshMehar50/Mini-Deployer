@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.FileSystemUtils;
 
 import java.io.IOException;
@@ -41,13 +43,16 @@ public class DeploymentProcessor {
     private final ProjectRepository projects;
     private final S3StorageService storage;
     private final DeployerProperties.Upload limits;
+    private final TransactionTemplate transactions;
 
     public DeploymentProcessor(DeploymentRepository deployments, ProjectRepository projects,
-                               S3StorageService storage, DeployerProperties properties) {
+                               S3StorageService storage, DeployerProperties properties,
+                               PlatformTransactionManager transactionManager) {
         this.deployments = deployments;
         this.projects = projects;
         this.storage = storage;
         this.limits = properties.upload();
+        this.transactions = new TransactionTemplate(transactionManager);
     }
 
     @Async(AppConfig.DEPLOY_EXECUTOR)
@@ -85,10 +90,7 @@ public class DeploymentProcessor {
             d.log("Uploaded " + site.files().size() + " files");
 
             // 3. Go live
-            d.markReady();
-            d.log("Deployment ready in " + d.durationMillis() + " ms");
-            d = deployments.save(d);
-            promote(d);
+            finish(d);
         } catch (SiteArchiveExtractor.InvalidArchiveException e) {
             fail(d, e.getMessage());
         } catch (Exception e) {
@@ -130,14 +132,27 @@ public class DeploymentProcessor {
         }
     }
 
-    private void promote(Deployment d) {
-        Project project = projects.findById(d.getProjectId()).orElse(null);
-        if (project == null) {
-            return; // project deleted while deploying
-        }
-        project.setActiveDeploymentId(d.getId());
-        projects.save(project);
-        log.info("Project '{}' is now serving deployment {}", project.getSlug(), d.getId());
+    /**
+     * Marks the deployment READY and makes it live, unless a deployment created after it got there first:
+     * uploads run in parallel, so a slow older one must not replace a newer one. The project row is locked
+     * so that two deployments finishing together are handled one after the other.
+     */
+    void finish(Deployment d) {
+        transactions.executeWithoutResult(tx -> {
+            Project project = projects.findByIdForUpdate(d.getProjectId()).orElse(null);
+            boolean superseded = deployments.existsByProjectIdAndStatusAndCreatedAtAfter(
+                    d.getProjectId(), DeploymentStatus.READY, d.getCreatedAt());
+            d.markReady();
+            d.log("Deployment ready in " + d.durationMillis() + " ms");
+            if (superseded) {
+                d.log("Not made live: a newer deployment finished first");
+            }
+            deployments.save(d);
+            if (project != null && !superseded) { // null: project deleted while deploying
+                project.setActiveDeploymentId(d.getId());
+                log.info("Project '{}' is now serving deployment {}", project.getSlug(), d.getId());
+            }
+        });
     }
 
     private void fail(Deployment d, String message) {
