@@ -27,6 +27,9 @@ public class Project {
     @Column(nullable = false, unique = true, length = 63)
     private String slug;
 
+    /** Null only for projects created before accounts existed; the first account to register takes those over. */
+    private UUID ownerId;
+
     /** Deployment currently served for this project (null until the first successful deploy). */
     private UUID activeDeploymentId;
 
@@ -39,7 +42,8 @@ public class Project {
     protected Project() {
     }
 
-    public Project(String name, String slug) {
+    public Project(UUID ownerId, String name, String slug) {
+        this.ownerId = ownerId;
         this.name = name;
         this.slug = slug;
     }
@@ -60,6 +64,7 @@ public class Project {
     }
 
     public UUID getId() { return id; }
+    public UUID getOwnerId() { return ownerId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getSlug() { return slug; }

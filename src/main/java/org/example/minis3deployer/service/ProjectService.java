@@ -1,5 +1,6 @@
 package org.example.minis3deployer.service;
 
+import org.example.minis3deployer.auth.CurrentUser;
 import org.example.minis3deployer.domain.Deployment;
 import org.example.minis3deployer.domain.Project;
 import org.example.minis3deployer.exception.ApiException;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -38,7 +40,7 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<ProjectResponse> list() {
-        return projects.findAllByOrderByUpdatedAtDesc().stream().map(this::toResponse).toList();
+        return projects.findByOwnerIdOrderByUpdatedAtDesc(CurrentUser.id()).stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -64,7 +66,7 @@ public class ProjectService {
         } else {
             slug = uniqueSlug(Slugs.fromName(request.name()));
         }
-        Project project = projects.save(new Project(request.name().trim(), slug));
+        Project project = projects.save(new Project(CurrentUser.id(), request.name().trim(), slug));
         log.info("Created project '{}' ({})", project.getName(), slug);
         return toResponse(project);
     }
@@ -92,12 +94,20 @@ public class ProjectService {
         log.info("Deleted project '{}' and {} S3 objects", project.getSlug(), removed);
     }
 
+    /** Every API access to a project or its deployments goes through here or {@link #findForUpdate}. */
     Project find(UUID id) {
-        return projects.findById(id).orElseThrow(() -> ApiException.notFound("Project"));
+        return requireOwned(projects.findById(id));
     }
 
     Project findForUpdate(UUID id) {
-        return projects.findByIdForUpdate(id).orElseThrow(() -> ApiException.notFound("Project"));
+        return requireOwned(projects.findByIdForUpdate(id));
+    }
+
+    /** Someone else's project is reported as missing, so ids cannot be probed. */
+    private static Project requireOwned(Optional<Project> project) {
+        UUID userId = CurrentUser.id();
+        return project.filter(p -> userId.equals(p.getOwnerId()))
+                .orElseThrow(() -> ApiException.notFound("Project"));
     }
 
     private ProjectResponse toResponse(Project p) {

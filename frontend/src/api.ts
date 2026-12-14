@@ -1,4 +1,4 @@
-import type { Deployment, DeploymentLogs, Project, SystemInfo } from './types';
+import type { ApiToken, AuthStatus, Deployment, DeploymentLogs, Project, SystemInfo, User } from './types';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -11,6 +11,19 @@ export class ApiError extends Error {
 
 const OFFLINE = 'Cannot reach the server. Is the backend running on port 8085?';
 
+const UNAUTHORIZED = 'minis3:unauthorized';
+
+/** Runs `callback` whenever a request is refused because the session is gone. Returns an unsubscribe function. */
+export function onUnauthorized(callback: () => void): () => void {
+  window.addEventListener(UNAUTHORIZED, callback);
+  return () => window.removeEventListener(UNAUTHORIZED, callback);
+}
+
+/** A 401 from /auth/* is just a wrong password, not a lost session. */
+function checkSession(path: string, status: number) {
+  if (status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(UNAUTHORIZED));
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (typeof init.body === 'string') headers['Content-Type'] = 'application/json';
@@ -21,6 +34,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiError(OFFLINE, 0);
   }
+  checkSession(path, res.status);
   if (!res.ok) throw new ApiError(await errorMessage(res), res.status);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -52,6 +66,7 @@ function upload(projectId: string, archive: Blob, fileName: string, message: str
       if (e.lengthComputable) onProgress?.(e.loaded / e.total);
     };
     xhr.onload = () => {
+      checkSession('/projects', xhr.status);
       let body: unknown = null;
       try {
         body = JSON.parse(xhr.responseText);
@@ -71,6 +86,21 @@ function upload(projectId: string, archive: Blob, fileName: string, message: str
 }
 
 export const api = {
+  authStatus: () => request<AuthStatus>('/auth/status'),
+  login: (username: string, password: string) =>
+    request<User>('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  register: (username: string, password: string) =>
+    request<User>('/auth/register', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+
+  listTokens: () => request<ApiToken[]>('/tokens'),
+  createToken: (name: string, expiresInDays: number | null) =>
+    request<{ token: ApiToken; secret: string }>('/tokens', {
+      method: 'POST',
+      body: JSON.stringify({ name, expiresInDays }),
+    }),
+  revokeToken: (id: string) => request<void>(`/tokens/${id}`, { method: 'DELETE' }),
+
   system: () => request<SystemInfo>('/system'),
 
   listProjects: () => request<Project[]>('/projects'),

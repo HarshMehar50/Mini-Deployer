@@ -38,6 +38,26 @@ export interface DeploymentLogs {
   logs: string;
 }
 
+export interface User {
+  id: string;
+  username: string;
+}
+
+export interface AuthStatus {
+  user: User | null;
+  firstRun: boolean;
+  registrationOpen: boolean;
+}
+
+export interface ApiToken {
+  id: string;
+  name: string;
+  hint: string;
+  createdAt: string;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+}
+
 export interface SystemInfo {
   bucket: string;
   region: string;

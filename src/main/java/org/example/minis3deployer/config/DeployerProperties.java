@@ -10,8 +10,15 @@ public record DeployerProperties(
         @DefaultValue S3 s3,
         @DefaultValue Sites sites,
         @DefaultValue Upload upload,
-        @DefaultValue Cors cors
+        @DefaultValue Cors cors,
+        @DefaultValue Auth auth
 ) {
+
+    public record Auth(
+            /* Let anyone sign up. The very first account can always be created. */
+            @DefaultValue("false") boolean allowRegistration
+    ) {
+    }
 
     public record S3(
             @DefaultValue("minis3-sites") String bucket,

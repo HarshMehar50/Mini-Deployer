@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useOutletContext } from 'react-router';
-import { api } from '../api';
+import { KeyRound, LogOut } from 'lucide-react';
+import { ApiError, api, errorText } from '../api';
 import type { SystemInfo } from '../types';
 import { useInterval } from '../lib/hooks';
+import { useAuth } from './Auth';
+import { Logo } from './Logo';
+import { useToast } from './Toast';
 
 interface LayoutContext {
   system: SystemInfo | null;
@@ -11,15 +15,9 @@ interface LayoutContext {
 /** Storage / routing info from GET /api/system, shared with every page. */
 export const useSystem = () => useOutletContext<LayoutContext>().system;
 
-export function Logo() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 5 28 26H4Z" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function Layout() {
+  const { user, logout } = useAuth();
+  const toast = useToast();
   const [system, setSystem] = useState<SystemInfo | null>(null);
   const [offline, setOffline] = useState(false);
 
@@ -30,7 +28,10 @@ export function Layout() {
         setSystem(s);
         setOffline(false);
       })
-      .catch(() => setOffline(true));
+      .catch((e) => {
+        // A 4xx means it did answer; a lost session is handled by AuthGate.
+        if (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) setOffline(true);
+      });
   }, []);
   useEffect(load, [load]);
   useInterval(load, 30_000);
@@ -43,7 +44,21 @@ export function Layout() {
             <Logo />
             <span>miniS3</span>
           </Link>
-          <StoragePill system={system} offline={offline} />
+          <div className="row gap-sm">
+            <StoragePill system={system} offline={offline} />
+            <span className="muted small hide-sm">{user.username}</span>
+            <Link to="/tokens" className="icon-btn" title="API tokens" aria-label="API tokens">
+              <KeyRound size={15} />
+            </Link>
+            <button
+              className="icon-btn"
+              title="Log out"
+              aria-label="Log out"
+              onClick={() => logout().catch((e) => toast.error(errorText(e)))}
+            >
+              <LogOut size={15} />
+            </button>
+          </div>
         </div>
       </header>
       <main className="container page">

@@ -1,6 +1,9 @@
 package org.example.minis3deployer.web.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.example.minis3deployer.domain.DeploymentStatus;
 
@@ -11,6 +14,66 @@ import java.util.UUID;
 public final class Dtos {
 
     private Dtos() {
+    }
+
+    public record RegisterRequest(
+            @NotBlank
+            @Pattern(regexp = "\\s*[A-Za-z0-9._@+-]{3,64}\\s*",
+                    message = "must be 3-64 letters, digits or . _ @ + -")
+            String username,
+            @NotBlank @Size(min = 8, max = 72, message = "must be 8-72 characters") String password
+    ) {
+        @Override
+        public String toString() { // keeps the password out of logs
+            return "RegisterRequest[username=" + username + "]";
+        }
+    }
+
+    public record LoginRequest(
+            @NotBlank @Size(max = 100) String username,
+            @NotBlank @Size(max = 1000) String password
+    ) {
+        @Override
+        public String toString() {
+            return "LoginRequest[username=" + username + "]";
+        }
+    }
+
+    public record UserResponse(UUID id, String username) {
+    }
+
+    public record AuthStatusResponse(
+            /* Null when not logged in */
+            UserResponse user,
+            /* No account exists yet */
+            boolean firstRun,
+            boolean registrationOpen
+    ) {
+    }
+
+    public record CreateTokenRequest(
+            @NotBlank @Size(max = 100) String name,
+            /* Null: never expires */
+            @Min(1) @Max(3650) Integer expiresInDays
+    ) {
+    }
+
+    public record TokenResponse(
+            UUID id,
+            String name,
+            /* First characters of the token */
+            String hint,
+            Instant createdAt,
+            Instant expiresAt,
+            Instant lastUsedAt
+    ) {
+    }
+
+    public record CreatedTokenResponse(TokenResponse token, String secret) {
+        @Override
+        public String toString() {
+            return "CreatedTokenResponse[token=" + token + "]";
+        }
     }
 
     public record CreateProjectRequest(

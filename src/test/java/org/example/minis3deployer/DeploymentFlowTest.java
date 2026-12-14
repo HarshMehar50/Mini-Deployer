@@ -1,5 +1,7 @@
 package org.example.minis3deployer;
 
+import org.example.minis3deployer.auth.AuthUser;
+import org.example.minis3deployer.auth.SecurityConfig;
 import org.example.minis3deployer.config.AppConfig;
 import org.example.minis3deployer.deploy.DeploymentProcessor;
 import org.example.minis3deployer.domain.Deployment;
@@ -18,6 +20,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -34,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.doAnswer;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.securityContext;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -53,11 +57,12 @@ class DeploymentFlowTest {
     @Autowired @Qualifier(AppConfig.DEPLOY_EXECUTOR) Executor executor;
     @MockitoBean S3StorageService storage;
 
+    private final AuthUser owner = new AuthUser(UUID.randomUUID(), "tester");
     private Project project;
 
     @BeforeEach
     void createProject() {
-        project = projects.save(new Project("Test", "t-" + UUID.randomUUID().toString().substring(0, 8)));
+        project = projects.save(new Project(owner.id(), "Test", "t-" + UUID.randomUUID().toString().substring(0, 8)));
     }
 
     @Test
@@ -96,7 +101,7 @@ class DeploymentFlowTest {
         assertThat(deployments.findById(older.getId()).orElseThrow().getLogs()).contains("Not made live");
 
         // Rolling back by hand is still allowed.
-        mvc.perform(post("/api/projects/{p}/deployments/{d}/promote", project.getId(), older.getId()))
+        mvc.perform(post("/api/projects/{p}/deployments/{d}/promote", project.getId(), older.getId()).with(login()))
                 .andExpect(status().isOk());
         assertThat(activeId()).isEqualTo(older.getId());
     }
@@ -116,7 +121,7 @@ class DeploymentFlowTest {
                 });
             }
             mvc.perform(multipart("/api/projects/{id}/deployments", project.getId())
-                            .file(new MockMultipartFile("file", "site.zip", "application/zip", zipBytes())))
+                            .file(new MockMultipartFile("file", "site.zip", "application/zip", zipBytes())).with(login()))
                     .andExpect(status().isServiceUnavailable());
         } finally {
             release.countDown();
@@ -142,12 +147,16 @@ class DeploymentFlowTest {
         // A sandboxed page sends "Origin: null". Both a plain POST and a DELETE preflight must be refused.
         mvc.perform(multipart("/api/projects/{id}/deployments", project.getId())
                         .file(new MockMultipartFile("file", "site.zip", "application/zip", zipBytes()))
-                        .header("Origin", "null"))
+                        .header("Origin", "null").with(login()))
                 .andExpect(status().isForbidden());
         mvc.perform(options("/api/projects/{id}", project.getId())
                         .header("Origin", "null").header("Access-Control-Request-Method", "DELETE"))
                 .andExpect(status().isForbidden());
         assertThat(deployments.countByProjectId(project.getId())).isZero();
+    }
+
+    private RequestPostProcessor login() {
+        return securityContext(SecurityConfig.sessionContext(owner));
     }
 
     private Deployment queue() {
