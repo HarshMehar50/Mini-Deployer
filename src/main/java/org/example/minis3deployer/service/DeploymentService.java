@@ -108,12 +108,13 @@ public class DeploymentService {
     @Transactional(readOnly = true)
     public DeploymentResponse get(UUID deploymentId) {
         Deployment d = find(deploymentId);
-        return mapper.toResponse(d, projects.findById(d.getProjectId()).orElse(null));
+        return mapper.toResponse(d, projectService.find(d.getProjectId()));
     }
 
     @Transactional(readOnly = true)
     public DeploymentLogsResponse logs(UUID deploymentId) {
         Deployment d = find(deploymentId);
+        projectService.find(d.getProjectId()); // checks ownership
         return new DeploymentLogsResponse(d.getId(), d.getStatus(), d.getLogs());
     }
 
@@ -138,8 +139,8 @@ public class DeploymentService {
     @Transactional
     public void delete(UUID deploymentId) {
         Deployment d = find(deploymentId);
-        Project project = projects.findById(d.getProjectId()).orElse(null);
-        if (project != null && Objects.equals(project.getActiveDeploymentId(), d.getId())) {
+        Project project = projectService.find(d.getProjectId());
+        if (Objects.equals(project.getActiveDeploymentId(), d.getId())) {
             throw ApiException.conflict("This deployment is live. Promote another deployment before deleting it.");
         }
         if (!d.getStatus().isFinished()) {

@@ -1,5 +1,6 @@
 package org.example.minis3deployer.web;
 
+import org.example.minis3deployer.auth.CurrentUser;
 import org.example.minis3deployer.config.DeployerProperties;
 import org.example.minis3deployer.repository.ProjectRepository;
 import org.example.minis3deployer.storage.S3StorageService;
@@ -42,6 +43,6 @@ public class SystemController {
                 properties.sites().baseDomain(),
                 properties.sites().appOrigin(),
                 s3.websiteHosting(),
-                projects.count());
+                projects.countByOwnerId(CurrentUser.id()));
     }
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.LockModeType;
 import org.example.minis3deployer.domain.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,5 +23,11 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     boolean existsBySlug(String slug);
 
-    List<Project> findAllByOrderByUpdatedAtDesc();
+    List<Project> findByOwnerIdOrderByUpdatedAtDesc(UUID ownerId);
+
+    long countByOwnerId(UUID ownerId);
+
+    @Modifying
+    @Query("update Project p set p.ownerId = :ownerId where p.ownerId is null")
+    int assignUnowned(@Param("ownerId") UUID ownerId);
 }

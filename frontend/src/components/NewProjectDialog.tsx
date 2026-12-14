@@ -9,7 +9,7 @@ export function siteHost(appOrigin: string | undefined, slug: string) {
   try {
     return `${slug}.${new URL(appOrigin ?? '').host}`;
   } catch {
-    return `${slug}.localhost:8080`;
+    return `${slug}.localhost:8085`;
   }
 }
 

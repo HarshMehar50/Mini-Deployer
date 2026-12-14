@@ -2,10 +2,35 @@
 ### Run the requests top to bottom (click the ▶ in the gutter). IDs are captured and reused automatically.
 ### Prerequisites: `docker compose up -d` and the app running with the "local" profile.
 
-@host = http://localhost:8080
+@host = http://localhost:8085
 
 ### 1. Health check
 GET {{host}}/api/health
+
+### 1a. First run only: create your account (this also logs you in; the HTTP client keeps the cookie)
+### Example credentials: change them here and in 1b.
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "dev", "password": "change-me-please" }
+
+### 1b. Later runs: log in
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "dev", "password": "change-me-please" }
+
+### 1c. Create an API token for scripts (the secret is only shown in this response)
+POST {{host}}/api/tokens
+Content-Type: application/json
+
+{ "name": "http client", "expiresInDays": 1 }
+
+> {% client.global.set("apiToken", response.body.secret); %}
+
+### 1d. Use the token instead of the session
+GET {{host}}/api/projects
+Authorization: Bearer {{apiToken}}
 
 ### 2. System info: storageReachable should be true
 GET {{host}}/api/system
@@ -53,17 +78,17 @@ GET {{host}}/api/deployments/{{deploymentId}}
 ### 7. Deployment logs
 GET {{host}}/api/deployments/{{deploymentId}}/logs
 
-### 8. Fetch the live site by subdomain (same as opening http://hello.localhost:8080 in a browser)
+### 8. Fetch the live site by subdomain (same as opening http://hello.localhost:8085 in a browser)
 GET {{host}}/
-Host: hello.localhost:8080
+Host: hello.localhost:8085
 
 ### 9. SPA fallback: an unknown route returns index.html
 GET {{host}}/some/client/route
-Host: hello.localhost:8080
+Host: hello.localhost:8085
 
 ### 10. Missing asset returns 404 (not index.html)
 GET {{host}}/assets/does-not-exist.js
-Host: hello.localhost:8080
+Host: hello.localhost:8085
 
 ### 11. Path-based URL
 GET {{host}}/sites/hello/

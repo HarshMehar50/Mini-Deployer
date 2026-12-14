@@ -100,7 +100,8 @@ button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
-input {
+input,
+select {
   font: inherit;
   color: var(--text);
   background: var(--bg);
@@ -725,6 +726,33 @@ input:focus {
   border: 1px solid color-mix(in srgb, var(--red) 25%, transparent);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
+}
+
+/* ---------- Login / tokens ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+}
+.token-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 20px;
+}
+.token-row {
+  padding-left: 16px;
+}
+.secret {
+  padding: 8px 12px;
+  word-break: break-all;
 }
 
 /* ---------- Modal ---------- */
