@@ -1,9 +1,11 @@
 package org.example.minis3deployer.serving;
 
 import org.example.minis3deployer.config.DeployerProperties;
+import org.example.minis3deployer.service.Slugs;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,6 +27,17 @@ class RoutingTest {
         assertThat(filter.slugFromHost("a.b.localhost")).isNull();
         assertThat(filter.slugFromHost("www.localhost")).isNull();
         assertThat(filter.slugFromHost("127.0.0.1")).isNull();
+    }
+
+    @Test
+    void previewSubdomains() {
+        UUID id = UUID.randomUUID();
+        assertThat(props.sites().previewOrigin(id)).isEqualTo("http://preview--" + id + ".localhost:8080");
+        assertThat("preview--" + id).hasSizeLessThanOrEqualTo(63); // DNS label limit
+        assertThat(SubdomainSiteFilter.previewId("preview--" + id)).contains(id);
+        assertThat(SubdomainSiteFilter.previewId("preview--nonsense")).isEmpty();
+        assertThat(SubdomainSiteFilter.previewId("my-app")).isEmpty();
+        assertThat(Slugs.isValid("preview--x")).isFalse();
     }
 
     @Test

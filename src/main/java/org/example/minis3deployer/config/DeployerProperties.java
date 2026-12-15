@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.util.List;
+import java.util.UUID;
 
 @ConfigurationProperties(prefix = "deployer")
 public record DeployerProperties(
@@ -40,6 +41,14 @@ public record DeployerProperties(
             /* Where the React dashboard lives; linked from the site error pages. */
             @DefaultValue("http://localhost:5173") String dashboardUrl
     ) {
+        /** Subdomain prefix for previews. Slugs cannot contain "--", so no project can take one of these names. */
+        public static final String PREVIEW_PREFIX = "preview--";
+
+        /** Origin for one exact deployment, e.g. http://preview--{id}.localhost:8080 */
+        public String previewOrigin(UUID deploymentId) {
+            return siteOrigin(PREVIEW_PREFIX + deploymentId);
+        }
+
         /** Origin for a subdomain site, e.g. http://my-app.localhost:8080 */
         public String siteOrigin(String subdomain) {
             return scheme + "://" + subdomain + "." + baseDomain + portSuffix();

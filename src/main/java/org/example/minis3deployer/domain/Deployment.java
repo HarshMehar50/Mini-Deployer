@@ -11,6 +11,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.time.LocalTime;
@@ -42,6 +43,14 @@ public class Deployment {
     @Column(length = 200)
     private String message;
 
+    /**
+     * Don't go live when ready; wait for someone to promote it. Cleared by the first promotion.
+     * The default lets the column be added to a table that already has rows.
+     */
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private boolean previewOnly;
+
     private int fileCount;
 
     private long totalBytes;
@@ -61,10 +70,11 @@ public class Deployment {
     protected Deployment() {
     }
 
-    public Deployment(UUID projectId, String sourceName, String message) {
+    public Deployment(UUID projectId, String sourceName, String message, boolean previewOnly) {
         this.projectId = projectId;
         this.sourceName = sourceName;
         this.message = message;
+        this.previewOnly = previewOnly;
     }
 
     @PrePersist
@@ -104,6 +114,8 @@ public class Deployment {
     public void setStatus(DeploymentStatus status) { this.status = status; }
     public String getSourceName() { return sourceName; }
     public String getMessage() { return message; }
+    public boolean isPreviewOnly() { return previewOnly; }
+    public void setPreviewOnly(boolean previewOnly) { this.previewOnly = previewOnly; }
     public int getFileCount() { return fileCount; }
     public void setFileCount(int fileCount) { this.fileCount = fileCount; }
     public long getTotalBytes() { return totalBytes; }

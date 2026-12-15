@@ -94,9 +94,10 @@ Host: hello.localhost:8085
 GET {{host}}/sites/hello/
 
 ### 12. Immutable preview URL of this exact deployment
-GET {{host}}/preview/{{deploymentId}}/
+GET {{host}}/
+Host: preview--{{deploymentId}}.localhost:8085
 
-### 13. Deploy again (second version), then list the history
+### 13. Deploy a second version without going live (leave out the "live" part to go live right away)
 POST {{host}}/api/projects/{{projectId}}/deployments
 Content-Type: multipart/form-data; boundary=boundary
 
@@ -105,9 +106,20 @@ Content-Disposition: form-data; name="file"; filename="hello-site.zip"
 Content-Type: application/zip
 
 < ./samples/hello-site.zip
+--boundary
+Content-Disposition: form-data; name="live"
+
+false
 --boundary--
 
 > {% client.global.set("deploymentId2", response.body.id); %}
+
+### 13a. Look at the preview; http://hello.localhost:8085 still serves the first version
+GET {{host}}/
+Host: preview--{{deploymentId2}}.localhost:8085
+
+### 13b. Happy with it? Make it live
+POST {{host}}/api/projects/{{projectId}}/deployments/{{deploymentId2}}/promote
 
 ### 14. Deployment history (newest first, "active" shows which one is live)
 GET {{host}}/api/projects/{{projectId}}/deployments

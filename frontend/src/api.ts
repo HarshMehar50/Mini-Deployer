@@ -52,12 +52,13 @@ async function errorMessage(res: Response): Promise<string> {
 }
 
 /** Uses XHR instead of fetch so we can report upload progress. */
-function upload(projectId: string, archive: Blob, fileName: string, message: string,
+function upload(projectId: string, archive: Blob, fileName: string, message: string, live: boolean,
                 onProgress?: (fraction: number) => void): Promise<Deployment> {
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append('file', archive, fileName);
     if (message.trim()) form.append('message', message.trim());
+    form.append('live', String(live));
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/api/projects/${projectId}/deployments`);

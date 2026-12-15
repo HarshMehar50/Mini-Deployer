@@ -49,7 +49,8 @@ export function DeploymentList({ projectId, deployments, onChanged }: Props) {
     <ul className="deployments card">
       {deployments.map((d, index) => {
         const expanded = toggled[d.id] ?? isInProgress(d.status);
-        const isOlder = activeIndex !== -1 && index > activeIndex;
+        // A preview has never been live, so making it live is a promotion even if it is older.
+        const isOlder = activeIndex !== -1 && index > activeIndex && !d.previewOnly;
         return (
           <li key={d.id} className={`deployment ${d.active ? 'is-active' : ''}`}>
             <div className="deployment-row">
@@ -62,6 +63,7 @@ export function DeploymentList({ projectId, deployments, onChanged }: Props) {
                 <span className="mono muted deployment-id">{shortId(d.id)}</span>
                 <StatusBadge status={d.status} />
                 {d.active && <span className="tag">Current</span>}
+                {d.previewOnly && <span className="tag tag-preview">Preview</span>}
                 <span className="deployment-msg">{d.message || d.sourceName || 'Deployment'}</span>
               </button>
 

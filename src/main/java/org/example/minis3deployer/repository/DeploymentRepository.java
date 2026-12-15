@@ -18,7 +18,8 @@ public interface DeploymentRepository extends JpaRepository<Deployment, UUID> {
 
     List<Deployment> findByStatusIn(Collection<DeploymentStatus> statuses);
 
-    boolean existsByProjectIdAndStatusAndCreatedAtAfter(UUID projectId, DeploymentStatus status, Instant createdAt);
+    boolean existsByProjectIdAndStatusAndPreviewOnlyFalseAndCreatedAtAfter(
+            UUID projectId, DeploymentStatus status, Instant createdAt);
 
     long countByProjectId(UUID projectId);
 

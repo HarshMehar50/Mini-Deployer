@@ -20,7 +20,7 @@ import java.util.Locale;
 public class AccountService {
 
     private static final Logger log = LoggerFactory.getLogger(AccountService.class);
-    /** BCrypt ignores everything past this many bytes. */
+
     private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository users;
@@ -43,7 +43,6 @@ public class AccountService {
         this.dummyHash = passwords.encode("no such user");
     }
 
-    /** True until the first account exists. */
     public boolean isFirstRun() {
         return users.count() == 0;
     }
@@ -52,10 +51,7 @@ public class AccountService {
         return allowRegistration || isFirstRun();
     }
 
-    /**
-     * The first account can always be created and takes over projects made before accounts existed.
-     * Synchronized around the transaction so that two simultaneous sign-ups cannot both be "first".
-     */
+
     public synchronized AuthUser register(String rawUsername, String password) {
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw ApiException.badRequest("password: must be at most " + MAX_PASSWORD_BYTES + " bytes");

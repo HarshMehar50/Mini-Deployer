@@ -43,6 +43,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Upload -> process -> live, against the real database and thread pool; only S3 is mocked. */
@@ -107,6 +108,40 @@ class DeploymentFlowTest {
     }
 
     @Test
+    void previewOnlyDeploymentWaitsForPromotion() throws Exception {
+        Deployment live = queue();
+        processor.process(live.getId(), zip());
+        awaitReady(live);
+        Thread.sleep(5);
+        Deployment slow = queue(); // both older than the preview, but finish after it
+        Deployment slowest = queue();
+        Thread.sleep(5);
+
+        mvc.perform(multipart("/api/projects/{id}/deployments", project.getId())
+                        .file(new MockMultipartFile("file", "site.zip", "application/zip", zipBytes()))
+                        .param("live", "false").with(login()))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.previewOnly").value(true));
+        Deployment preview = deployments.findFirstByProjectIdOrderByCreatedAtDesc(project.getId()).orElseThrow();
+        awaitReady(preview);
+        assertThat(activeId()).isEqualTo(live.getId());
+
+        // A newer preview does not stop a normal deployment from going live...
+        processor.process(slow.getId(), zip());
+        awaitReady(slow);
+        assertThat(activeId()).isEqualTo(slow.getId());
+
+        // ...but once promoted it does.
+        mvc.perform(post("/api/projects/{p}/deployments/{d}/promote", project.getId(), preview.getId()).with(login()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeDeploymentId").value(preview.getId().toString()));
+        assertThat(deployments.findById(preview.getId()).orElseThrow().isPreviewOnly()).isFalse();
+        processor.process(slowest.getId(), zip());
+        awaitReady(slowest);
+        assertThat(activeId()).isEqualTo(preview.getId());
+    }
+
+    @Test
     void fullQueueFailsTheDeploymentInsteadOfLeavingItQueued() throws Exception {
         ThreadPoolTaskExecutor pool = (ThreadPoolTaskExecutor) executor;
         CountDownLatch release = new CountDownLatch(1);
@@ -160,7 +195,7 @@ class DeploymentFlowTest {
     }
 
     private Deployment queue() {
-        return deployments.save(new Deployment(project.getId(), "site.zip", null));
+        return deployments.save(new Deployment(project.getId(), "site.zip", null, false));
     }
 
     private UUID activeId() {
