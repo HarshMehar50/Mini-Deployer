@@ -118,7 +118,7 @@ class AuthFlowTest {
         User alice = user("alice");
         user("bob");
         Project p = projects.save(new Project(alice.getId(), "Private", "private"));
-        Deployment d = deployments.save(new Deployment(p.getId(), "site.zip", null));
+        Deployment d = deployments.save(new Deployment(p.getId(), "site.zip", null, false));
         MockHttpSession bob = logIn("bob");
 
         mvc.perform(get("/api/projects").session(bob)).andExpect(jsonPath("$", hasSize(0)));

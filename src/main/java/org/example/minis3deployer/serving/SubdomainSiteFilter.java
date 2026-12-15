@@ -12,10 +12,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Routes requests for {slug}.{base-domain} (e.g. my-app.localhost:8080) to the project's live deployment,
- * Vercel-style. Requests to the bare base domain fall through to the API / dashboard.
+ * Vercel-style, and preview--{id}.{base-domain} to one exact deployment. Requests to the bare base domain fall through to the API / dashboard.
  * Serving from the domain root means React/Vite builds with absolute asset paths (/assets/...) just work.
  */
 @Component
@@ -44,7 +46,24 @@ public class SubdomainSiteFilter extends OncePerRequestFilter {
             return;
         }
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        siteServer.serveProject(slug, path, request, response);
+        Optional<UUID> previewId = previewId(slug);
+        if (previewId.isPresent()) {
+            siteServer.servePreview(previewId.get(), path, request, response);
+        } else {
+            siteServer.serveProject(slug, path, request, response);
+        }
+    }
+
+    /** "preview--{deployment id}" -> the id; empty for ordinary project slugs. */
+    static Optional<UUID> previewId(String subdomain) {
+        if (!subdomain.startsWith(DeployerProperties.Sites.PREVIEW_PREFIX)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(subdomain.substring(DeployerProperties.Sites.PREVIEW_PREFIX.length())));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     /** "my-app.localhost" -> "my-app"; anything else (bare domain, nested subdomains, IPs) -> null. */

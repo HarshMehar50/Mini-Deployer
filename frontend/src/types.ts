@@ -7,6 +7,8 @@ export interface Deployment {
   projectId: string;
   status: DeploymentStatus;
   active: boolean;
+  /** Deployed without going live, and not promoted since. */
+  previewOnly: boolean;
   sourceName: string | null;
   message: string | null;
   fileCount: number;

@@ -60,15 +60,16 @@ public class DeploymentService {
     /**
      * Accepts a zip of a built site, stores it on local disk and queues the background deployment.
      * Returns immediately with status QUEUED; poll GET /api/deployments/{id} for progress.
+     * With live=false the current live deployment stays in place until this one is promoted.
      */
-    public DeploymentResponse deploy(UUID projectId, MultipartFile file, String message) {
+    public DeploymentResponse deploy(UUID projectId, MultipartFile file, String message, boolean live) {
         Project project = projectService.find(projectId);
         validateArchive(file);
 
         String sourceName = StringUtils.hasText(file.getOriginalFilename()) ? file.getOriginalFilename() : "site.zip";
         String note = StringUtils.hasText(message) ? message.trim().substring(0, Math.min(message.trim().length(), 200)) : null;
 
-        Deployment d = new Deployment(projectId, sourceName, note);
+        Deployment d = new Deployment(projectId, sourceName, note, !live);
         d.log("Received " + sourceName + " (" + file.getSize() + " bytes)");
         d = deployments.save(d);
 
@@ -129,6 +130,8 @@ public class DeploymentService {
         if (d.getStatus() != DeploymentStatus.READY) {
             throw ApiException.conflict("Only READY deployments can be made live (this one is " + d.getStatus() + ")");
         }
+        // From now on it counts as a normal deployment, so older uploads still running won't replace it.
+        d.setPreviewOnly(false);
         project.setActiveDeploymentId(d.getId());
         projects.save(project);
         log.info("Project '{}' promoted deployment {}", project.getSlug(), d.getId());

@@ -133,22 +133,26 @@ public class DeploymentProcessor {
     }
 
     /**
-     * Marks the deployment READY and makes it live, unless a deployment created after it got there first:
-     * uploads run in parallel, so a slow older one must not replace a newer one. The project row is locked
-     * so that two deployments finishing together are handled one after the other.
+     * Marks the deployment READY and makes it live, unless it is preview-only or a deployment created after it
+     * got there first: uploads run in parallel, so a slow older one must not replace a newer one. Newer
+     * previews don't count, as they are not live. The project row is locked so that two deployments finishing
+     * together are handled one after the other.
      */
     void finish(Deployment d) {
         transactions.executeWithoutResult(tx -> {
             Project project = projects.findByIdForUpdate(d.getProjectId()).orElse(null);
-            boolean superseded = deployments.existsByProjectIdAndStatusAndCreatedAtAfter(
+            boolean superseded = deployments.existsByProjectIdAndStatusAndPreviewOnlyFalseAndCreatedAtAfter(
                     d.getProjectId(), DeploymentStatus.READY, d.getCreatedAt());
+            boolean goLive = !d.isPreviewOnly() && !superseded;
             d.markReady();
             d.log("Deployment ready in " + d.durationMillis() + " ms");
-            if (superseded) {
+            if (d.isPreviewOnly()) {
+                d.log("Preview only: promote it to make it live");
+            } else if (superseded) {
                 d.log("Not made live: a newer deployment finished first");
             }
             deployments.save(d);
-            if (project != null && !superseded) { // null: project deleted while deploying
+            if (project != null && goLive) { // null: project deleted while deploying
                 project.setActiveDeploymentId(d.getId());
                 log.info("Project '{}' is now serving deployment {}", project.getSlug(), d.getId());
             }

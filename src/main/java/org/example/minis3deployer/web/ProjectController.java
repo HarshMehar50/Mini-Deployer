@@ -66,12 +66,16 @@ public class ProjectController {
         projects.delete(id);
     }
 
-    /** Upload a zip of the built site (multipart field "file"). Returns 202 + the queued deployment. */
+    /**
+     * Upload a zip of the built site (multipart field "file"). Returns 202 + the queued deployment.
+     * Send live=false to only create a preview.
+     */
     @PostMapping(value = "/{id}/deployments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DeploymentResponse> deploy(@PathVariable UUID id,
                                                      @RequestPart("file") MultipartFile file,
-                                                     @RequestParam(value = "message", required = false) String message) {
-        DeploymentResponse d = deployments.deploy(id, file, message);
+                                                     @RequestParam(value = "message", required = false) String message,
+                                                     @RequestParam(value = "live", defaultValue = "true") boolean live) {
+        DeploymentResponse d = deployments.deploy(id, file, message, live);
         return ResponseEntity.accepted().location(URI.create("/api/deployments/" + d.id())).body(d);
     }
 

@@ -109,12 +109,14 @@ public final class Dtos {
             UUID projectId,
             DeploymentStatus status,
             boolean active,
+            /* Deployed without going live, and not promoted since */
+            boolean previewOnly,
             String sourceName,
             String message,
             int fileCount,
             long totalBytes,
             String errorMessage,
-            /* Immutable URL for this exact deployment, e.g. http://localhost:8080/preview/{id}/ */
+            /* Immutable URL for this exact deployment, e.g. http://preview--{id}.localhost:8080/ */
             String previewUrl,
             /* Direct S3 website URL, only when website hosting is enabled */
             String s3WebsiteUrl,

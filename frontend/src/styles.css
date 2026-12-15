@@ -312,6 +312,10 @@ input:focus {
   color: var(--blue);
   white-space: nowrap;
 }
+.tag-preview {
+  background: color-mix(in srgb, var(--amber) 15%, transparent);
+  color: var(--amber);
+}
 
 /* ---------- Cards ---------- */
 .card {
@@ -718,6 +722,19 @@ input:focus {
   color: var(--muted);
   font-size: 13px;
   white-space: nowrap;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.checkbox input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--primary);
 }
 .form-error {
   font-size: 13px;

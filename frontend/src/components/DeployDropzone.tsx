@@ -19,6 +19,7 @@ export function DeployDropzone({ projectId, onDeployed }: { projectId: string; o
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [dragging, setDragging] = useState(false);
   const [message, setMessage] = useState('');
+  const [live, setLive] = useState(true);
   const zipInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
@@ -47,11 +48,12 @@ export function DeployDropzone({ projectId, onDeployed }: { projectId: string; o
     const { archive } = phase;
     setPhase({ kind: 'uploading', progress: 0 });
     try {
-      const d = await api.deploy(projectId, archive.blob, archive.name, message, (p) =>
+      const d = await api.deploy(projectId, archive.blob, archive.name, message, live, (p) =>
         setPhase({ kind: 'uploading', progress: p }),
       );
       setPhase({ kind: 'idle' });
       setMessage('');
+      setLive(true);
       onDeployed(d);
     } catch (err) {
       setPhase({ kind: 'ready', archive });
@@ -91,19 +93,28 @@ export function DeployDropzone({ projectId, onDeployed }: { projectId: string; o
             <span className="muted small mono">{Math.round(phase.progress * 100)}%</span>
           </div>
         ) : (
-          <div className="deploy-actions">
-            <input
-              className="grow"
-              value={message}
-              maxLength={200}
-              placeholder="Describe this deployment (optional)"
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && void deploy()}
-            />
-            <button className="btn btn-primary" onClick={() => void deploy()}>
-              <UploadCloud size={16} /> Deploy
-            </button>
-          </div>
+          <>
+            <div className="deploy-actions">
+              <input
+                className="grow"
+                value={message}
+                maxLength={200}
+                placeholder="Describe this deployment (optional)"
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && void deploy()}
+              />
+              <button className="btn btn-primary" onClick={() => void deploy()}>
+                <UploadCloud size={16} /> {live ? 'Deploy' : 'Deploy preview'}
+              </button>
+            </div>
+            <label className="checkbox small">
+              <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
+              <span>
+                Go live when ready
+                {!live && <span className="muted"> · you'll get a preview link and can promote it later</span>}
+              </span>
+            </label>
+          </>
         )}
       </div>
     );
