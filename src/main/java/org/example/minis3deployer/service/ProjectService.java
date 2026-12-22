@@ -79,7 +79,6 @@ public class ProjectService {
         return toResponse(projects.save(project));
     }
 
-    /** Deletes the project, its deployment history and every file it has in S3. */
     @Transactional
     public void delete(UUID id) {
         Project project = find(id);
@@ -94,7 +93,6 @@ public class ProjectService {
         log.info("Deleted project '{}' and {} S3 objects", project.getSlug(), removed);
     }
 
-    /** Every API access to a project or its deployments goes through here or {@link #findForUpdate}. */
     Project find(UUID id) {
         return requireOwned(projects.findById(id));
     }
@@ -103,7 +101,6 @@ public class ProjectService {
         return requireOwned(projects.findByIdForUpdate(id));
     }
 
-    /** Someone else's project is reported as missing, so ids cannot be probed. */
     private static Project requireOwned(Optional<Project> project) {
         UUID userId = CurrentUser.id();
         return project.filter(p -> userId.equals(p.getOwnerId()))

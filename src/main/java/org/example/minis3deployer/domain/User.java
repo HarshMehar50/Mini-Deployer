@@ -19,7 +19,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** Always stored in lower case. */
     @Column(nullable = false, unique = true, length = 64)
     private String username;
 

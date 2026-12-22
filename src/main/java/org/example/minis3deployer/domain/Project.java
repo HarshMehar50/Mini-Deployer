@@ -23,14 +23,11 @@ public class Project {
     @Column(nullable = false, length = 100)
     private String name;
 
-    /** URL-safe unique identifier, used as the subdomain: {slug}.localhost */
     @Column(nullable = false, unique = true, length = 63)
     private String slug;
 
-    /** Null only for projects created before accounts existed; the first account to register takes those over. */
     private UUID ownerId;
 
-    /** Deployment currently served for this project (null until the first successful deploy). */
     private UUID activeDeploymentId;
 
     @Column(nullable = false, updatable = false)

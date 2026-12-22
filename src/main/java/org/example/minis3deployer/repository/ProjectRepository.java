@@ -16,7 +16,6 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Optional<Project> findBySlug(String slug);
 
-    /** Locks the row until the transaction ends, so concurrent changes to the live deployment are serialised. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Project p where p.id = :id")
     Optional<Project> findByIdForUpdate(@Param("id") UUID id);

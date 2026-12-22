@@ -20,7 +20,7 @@ import java.util.UUID;
 @Controller
 public class SiteController {
 
-    /** No allow-same-origin: that is what gives the page an opaque origin instead of the API's. */
+
     static final String SANDBOX = "sandbox allow-scripts allow-forms allow-modals allow-popups "
             + "allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-presentation";
 
@@ -69,7 +69,6 @@ public class SiteController {
         return uri.length() > base.length() ? uri.substring(base.length()) : "";
     }
 
-    /** /sites/foo -> /sites/foo/ so that relative asset URLs resolve inside the site. */
     private static void redirectWithSlash(HttpServletRequest req, HttpServletResponse res) {
         String query = req.getQueryString();
         res.setStatus(HttpServletResponse.SC_MOVED_PERMANENTLY);

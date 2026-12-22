@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Streams a deployed site's files out of S3. Because every request goes through here, switching the
- * live deployment (deploy, rollback) is just a pointer change on the Project row: no files are copied.
+/*
+  Streams a deployed site's files out of S3. Because every request goes through here, switching the
+  live deployment (deploy, rollback) is just a pointer change on the Project row: no files are copied.
  */
 @Component
 public class SiteServer {
@@ -62,7 +62,6 @@ public class SiteServer {
         serveDeployment(active.get(), rawPath, req, res);
     }
 
-    /** Serves one specific deployment (immutable preview URL). */
     public void servePreview(UUID deploymentId, String rawPath, HttpServletRequest req, HttpServletResponse res) throws IOException {
         Optional<Deployment> d = deployments.findById(deploymentId).filter(x -> x.getStatus() == DeploymentStatus.READY);
         if (d.isEmpty()) {
@@ -104,9 +103,9 @@ public class SiteServer {
         sendMessage(res, 404, "404 — Page not found", "/" + path + " does not exist in this deployment.");
     }
 
-    /**
-     * Order of lookup for a request path:
-     * exact file -> folder/index.html -> (SPA) index.html -> 404.html
+    /*
+      Order of lookup for a request path:
+      exact file -> folder/index.html -> (SPA) index.html -> 404.html
      */
     List<String> candidateKeys(String path) {
         List<String> keys = new ArrayList<>();
@@ -146,7 +145,6 @@ public class SiteServer {
         }
     }
 
-    /** Small self-contained HTML page for errors (site missing, 404, ...). */
     void sendMessage(HttpServletResponse res, int status, String title, String message) throws IOException {
         String html = """
                 <!doctype html><html lang="en"><head><meta charset="utf-8">

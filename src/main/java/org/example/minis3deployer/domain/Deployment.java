@@ -43,9 +43,9 @@ public class Deployment {
     @Column(length = 200)
     private String message;
 
-    /**
-     * Don't go live when ready; wait for someone to promote it. Cleared by the first promotion.
-     * The default lets the column be added to a table that already has rows.
+    /*
+      Don't go live when ready; wait for someone to promote it. Cleared by the first promotion.
+      The default lets the column be added to a table that already has rows.
      */
     @Column(nullable = false)
     @ColumnDefault("false")

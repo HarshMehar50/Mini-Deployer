@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Slugs double as DNS labels ({slug}.localhost), so they follow the RFC 1123 label rules. */
 public final class Slugs {
 
     public static final int MAX_LENGTH = 40;

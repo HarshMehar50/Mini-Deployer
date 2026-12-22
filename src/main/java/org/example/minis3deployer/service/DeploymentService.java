@@ -57,10 +57,10 @@ public class DeploymentService {
         this.tempDir = Files.createDirectories(Path.of(System.getProperty("java.io.tmpdir"), "minis3-deployer"));
     }
 
-    /**
-     * Accepts a zip of a built site, stores it on local disk and queues the background deployment.
-     * Returns immediately with status QUEUED; poll GET /api/deployments/{id} for progress.
-     * With live=false the current live deployment stays in place until this one is promoted.
+    /*
+      Accepts a zip of a built site, stores it on local disk and queues the background deployment.
+      Returns immediately with status QUEUED; poll GET /api/deployments/{id} for progress.
+      With live=false the current live deployment stays in place until this one is promoted.
      */
     public DeploymentResponse deploy(UUID projectId, MultipartFile file, String message, boolean live) {
         Project project = projectService.find(projectId);
@@ -138,7 +138,6 @@ public class DeploymentService {
         return projectService.get(projectId);
     }
 
-    /** Deletes a deployment and its S3 files. The live deployment cannot be deleted. */
     @Transactional
     public void delete(UUID deploymentId) {
         Deployment d = find(deploymentId);
@@ -153,7 +152,6 @@ public class DeploymentService {
         deployments.delete(d);
     }
 
-    /** Deployments that were mid-flight when the app stopped can never finish: mark them failed. */
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void failInterruptedDeployments() {

@@ -10,7 +10,6 @@ import org.example.minis3deployer.domain.DeploymentStatus;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Request / response bodies of the REST API. */
 public final class Dtos {
 
     private Dtos() {

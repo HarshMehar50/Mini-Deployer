@@ -34,7 +34,6 @@ public class AuthController {
         this.contexts = contexts;
     }
 
-    /** Public: tells the dashboard whether to show the app, the login form or first-time setup. */
     @GetMapping("/status")
     public AuthStatusResponse status() {
         UserResponse user = CurrentUser.get().map(AuthController::toResponse).orElse(null);

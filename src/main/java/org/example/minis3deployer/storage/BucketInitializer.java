@@ -7,7 +7,6 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/** Makes sure the S3 bucket exists (and optionally is website-enabled) once the app has started. */
 @Component
 public class BucketInitializer {
 

@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** Manage your own API tokens. Needs a logged-in session: see SecurityConfig. */
 @RestController
 @RequestMapping("/api/tokens")
 public class ApiTokenController {

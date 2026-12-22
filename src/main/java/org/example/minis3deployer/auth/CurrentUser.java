@@ -6,7 +6,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.Optional;
 import java.util.UUID;
 
-/** The user behind the current request. Not available on background (deploy) threads. */
+// The user behind the current request. Not available on background (deploy) threads.
 public final class CurrentUser {
 
     private CurrentUser() {
