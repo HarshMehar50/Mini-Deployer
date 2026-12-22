@@ -23,9 +23,9 @@ import org.springframework.security.web.context.SecurityContextRepository;
 
 import java.io.IOException;
 
-/**
- * Protects /api/** only: deployed sites (subdomains, /sites, /preview) are public by design.
- * The dashboard logs in with a session cookie; scripts send an API token.
+/*
+  Protects /api/** only: deployed sites (subdomains, /sites, /preview) are public by design.
+  The dashboard logs in with a session cookie; scripts send an API token.
  */
 @Configuration
 public class SecurityConfig {

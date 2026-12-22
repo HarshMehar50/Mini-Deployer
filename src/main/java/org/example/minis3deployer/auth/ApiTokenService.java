@@ -22,7 +22,7 @@ import java.util.UUID;
 @Service
 public class ApiTokenService {
 
-    /** Recognisable prefix, so leaked tokens are easy to search for. */
+    // Recognisable prefix, so leaked tokens are easy to search for.
     static final String PREFIX = "ms3_";
     private static final int HINT_LENGTH = PREFIX.length() + 6;
     private static final Duration TOUCH_INTERVAL = Duration.ofMinutes(1);
@@ -36,7 +36,6 @@ public class ApiTokenService {
         this.users = users;
     }
 
-    /** The saved token plus its secret, which cannot be recovered later. */
     public record Created(ApiToken token, String secret) {
     }
 
@@ -61,7 +60,6 @@ public class ApiTokenService {
         tokens.delete(tokens.findByIdAndUserId(tokenId, userId).orElseThrow(() -> ApiException.notFound("Token")));
     }
 
-    /** The token's owner, or empty if it is unknown, revoked or expired. */
     @Transactional
     public Optional<AuthUser> authenticate(String secret) {
         if (!secret.startsWith(PREFIX)) {

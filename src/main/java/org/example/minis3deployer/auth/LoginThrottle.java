@@ -7,9 +7,9 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Slows down password guessing: after too many failures, an address is blocked from that account for a while.
- * Keyed by address and username together, so a stranger cannot lock the real user out. In memory only.
+/*
+  Slows down password guessing: after too many failures, an address is blocked from that account for a while.
+  Keyed by address and username together, so a stranger cannot lock the real user out. In memory only.
  */
 @Component
 public class LoginThrottle {

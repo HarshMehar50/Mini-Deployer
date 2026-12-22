@@ -30,9 +30,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Background worker: unzip the uploaded archive -> upload every file to S3 -> mark READY -> make it live.
- * Progress is persisted on the Deployment row (status + log lines) so the UI can poll it.
+/*
+  Background worker: unzip the uploaded archive -> upload every file to S3 -> mark READY -> make it live.
+  Progress is persisted on the Deployment row (status + log lines) so the UI can poll it.
  */
 @Component
 public class DeploymentProcessor {
@@ -132,11 +132,11 @@ public class DeploymentProcessor {
         }
     }
 
-    /**
-     * Marks the deployment READY and makes it live, unless it is preview-only or a deployment created after it
-     * got there first: uploads run in parallel, so a slow older one must not replace a newer one. Newer
-     * previews don't count, as they are not live. The project row is locked so that two deployments finishing
-     * together are handled one after the other.
+    /*
+      Marks the deployment READY and makes it live, unless it is preview-only or a deployment created after it
+      got there first: uploads run in parallel, so a slow older one must not replace a newer one. Newer
+      previews don't count, as they are not live. The project row is locked so that two deployments finishing
+      together are handled one after the other.
      */
     void finish(Deployment d) {
         transactions.executeWithoutResult(tx -> {

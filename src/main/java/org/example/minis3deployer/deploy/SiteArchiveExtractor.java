@@ -13,9 +13,9 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/**
- * Safely unpacks an uploaded site archive and finds the folder that contains index.html.
- * Guards against zip-slip (entries escaping the target dir) and zip bombs (file count / size limits).
+/*
+  Safely unpacks an uploaded site archive and finds the folder that contains index.html.
+  Guards against zip-slip (entries escaping the target dir) and zip bombs (file count / size limits).
  */
 public class SiteArchiveExtractor {
 

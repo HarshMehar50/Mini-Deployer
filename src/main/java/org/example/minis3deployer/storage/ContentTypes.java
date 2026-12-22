@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Content-Type and Cache-Control decisions for uploaded site files. */
 public final class ContentTypes {
 
     private static final Map<String, String> OVERRIDES = Map.ofEntries(
@@ -33,19 +32,14 @@ public final class ContentTypes {
             Map.entry("xml", "application/xml; charset=utf-8")
     );
 
-    /** The last [.-]-separated token before the extension, which is where bundlers put the content hash. */
     private static final Pattern LAST_TOKEN = Pattern.compile(".*[.-]([A-Za-z0-9]{8,})\\.[a-z0-9]+$");
 
-    /** webpack / Parcel style: lowercase hex with both digits and letters, e.g. main.4f8a2c1d.css */
     private static final Pattern HEX_HASH = Pattern.compile("(?=.*[0-9])(?=.*[a-f])[0-9a-f]{8,}");
 
-    /** Vite / Rollup style: exactly 8 characters mixing cases and digits, e.g. index-B3x9kQ2a.js */
     private static final Pattern MIXED_HASH = Pattern.compile("(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9]{8}");
 
-    /** esbuild style: exactly 8 base32 characters, e.g. chunk-7QK2M4XA.js */
     private static final Pattern BASE32_HASH = Pattern.compile("(?=.*[2-7])(?=.*[A-Z])[A-Z2-7]{8}");
 
-    /** An ordinary numbered word such as Section2. */
     private static final Pattern NUMBERED_WORD = Pattern.compile("[A-Za-z]+[0-9]+");
 
     private ContentTypes() {
@@ -73,10 +67,7 @@ public final class ContentTypes {
         return "public, max-age=3600";
     }
 
-    /**
-     * Deliberately strict. Missing a real hash only costs a revalidation after an hour, but treating an
-     * ordinary name (hero-background.png) as hashed would pin a stale file in browsers for a year.
-     */
+
     private static boolean hasContentHash(String name) {
         Matcher m = LAST_TOKEN.matcher(name);
         if (!m.matches()) {

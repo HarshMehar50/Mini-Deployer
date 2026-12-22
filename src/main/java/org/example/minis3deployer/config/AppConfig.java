@@ -23,7 +23,6 @@ public class AppConfig implements WebMvcConfigurer {
         this.properties = properties;
     }
 
-    /** Runs whole deployments (extract + upload) in the background. */
     @Bean(name = DEPLOY_EXECUTOR)
     public Executor deployExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

@@ -84,7 +84,6 @@ public class ProjectController {
         return deployments.list(id);
     }
 
-    /** Make a previous (or newer) READY deployment live: instant rollback. */
     @PostMapping("/{id}/deployments/{deploymentId}/promote")
     public ProjectResponse promote(@PathVariable UUID id, @PathVariable UUID deploymentId) {
         return deployments.promote(id, deploymentId);

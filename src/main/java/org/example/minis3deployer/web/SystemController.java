@@ -31,7 +31,6 @@ public class SystemController {
         return Map.of("status", "UP");
     }
 
-    /** Storage + routing configuration, for the dashboard header / settings page. */
     @GetMapping("/system")
     public SystemInfoResponse system() {
         DeployerProperties.S3 s3 = properties.s3();

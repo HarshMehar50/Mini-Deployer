@@ -12,7 +12,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A long-lived credential for scripts and CI. Only a hash is stored, so the token itself can be shown just once. */
 @Entity
 @Table(name = "api_tokens", indexes = @Index(name = "idx_api_token_user", columnList = "userId"))
 public class ApiToken {

@@ -13,9 +13,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Optional;
 
-/**
- * Authenticates "Authorization: Bearer ms3_...". The result applies to this request only; no session is created.
- * Deliberately not a @Component: Spring Boot would then also register it outside the security filter chain.
+/*
+  Authenticates "Authorization: Bearer ms3_...". The result applies to this request only; no session is created.
+  Deliberately not a @Component: Spring Boot would then also register it outside the security filter chain.
  */
 class ApiTokenFilter extends OncePerRequestFilter {
 

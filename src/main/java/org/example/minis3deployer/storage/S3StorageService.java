@@ -26,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Thin wrapper around the S3 SDK for everything the deployer needs. */
 @Service
 public class S3StorageService {
 
@@ -44,7 +43,6 @@ public class S3StorageService {
         return config.bucket();
     }
 
-    /** Returns true if the bucket exists and is reachable with the configured credentials. */
     public boolean bucketReachable() {
         try {
             s3.headBucket(b -> b.bucket(bucket()));
@@ -68,7 +66,6 @@ public class S3StorageService {
         }
     }
 
-    /** Creates the bucket if it vanished (e.g. the local S3 mock was reset) and creation is allowed. */
     public synchronized void ensureBucket() {
         if (!bucketExists()) {
             if (!config.createBucket()) {
@@ -123,7 +120,6 @@ public class S3StorageService {
         s3.putObject(request, RequestBody.fromFile(file));
     }
 
-    /** Opens an object for streaming, or empty if it does not exist. Caller must close the stream. */
     public Optional<ResponseInputStream<GetObjectResponse>> getObject(String key, String ifNoneMatch) {
         try {
             GetObjectRequest.Builder request = GetObjectRequest.builder().bucket(bucket()).key(key);
@@ -144,7 +140,6 @@ public class S3StorageService {
         }
     }
 
-    /** Deletes every object under the prefix. Returns the number of deleted objects. */
     public int deletePrefix(String prefix) {
         int deleted = 0;
         List<ObjectIdentifier> batch = new ArrayList<>();
@@ -166,7 +161,6 @@ public class S3StorageService {
         return keys.size();
     }
 
-    /** Signals an HTTP 304 from a conditional GET. */
     public static class NotModifiedException extends RuntimeException {
         public NotModifiedException() {
             super(null, null, false, false);
