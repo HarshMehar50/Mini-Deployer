@@ -55,7 +55,6 @@ public class Project {
         updatedAt = Instant.now();
     }
 
-    /** S3 key prefix holding every deployment of this project. */
     public String s3Prefix() {
         return "projects/" + id + "/";
     }

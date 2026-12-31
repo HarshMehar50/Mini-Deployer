@@ -5,7 +5,6 @@ import { useDocumentTitle } from '../lib/hooks';
 import type { User } from '../types';
 
 interface Props {
-  /** No account exists yet: this is first-time setup. */
   firstRun: boolean;
   registrationOpen: boolean;
   onLoggedIn: (user: User) => void;

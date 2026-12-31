@@ -98,12 +98,9 @@ public class DeploymentService {
 
     @Transactional(readOnly = true)
     public List<DeploymentResponse> list(UUID projectId) {
-        // Deployments first: one that shows as READY here is then guaranteed to have its "active" flag up to date.
         List<Deployment> found = deployments.findByProjectIdOrderByCreatedAtDesc(projectId);
         Project project = projectService.find(projectId);
-        return found.stream()
-                .map(d -> mapper.toResponse(d, project))
-                .toList();
+        return found.stream().map(d -> mapper.toResponse(d, project)).toList();
     }
 
     @Transactional(readOnly = true)
@@ -119,18 +116,16 @@ public class DeploymentService {
         return new DeploymentLogsResponse(d.getId(), d.getStatus(), d.getLogs());
     }
 
-    /** Makes a READY deployment the live one: used both for rollback and roll-forward. Instant, no re-upload. */
     @Transactional
     public ProjectResponse promote(UUID projectId, UUID deploymentId) {
         Project project = projectService.findForUpdate(projectId);
         Deployment d = find(deploymentId);
-        if (!d.getProjectId().equals(projectId)) {
+        if (!d.getProjectId().equals(projectId))
             throw ApiException.notFound("Deployment");
-        }
-        if (d.getStatus() != DeploymentStatus.READY) {
+
+        if (d.getStatus() != DeploymentStatus.READY)
             throw ApiException.conflict("Only READY deployments can be made live (this one is " + d.getStatus() + ")");
-        }
-        // From now on it counts as a normal deployment, so older uploads still running won't replace it.
+
         d.setPreviewOnly(false);
         project.setActiveDeploymentId(d.getId());
         projects.save(project);
@@ -142,12 +137,12 @@ public class DeploymentService {
     public void delete(UUID deploymentId) {
         Deployment d = find(deploymentId);
         Project project = projectService.find(d.getProjectId());
-        if (Objects.equals(project.getActiveDeploymentId(), d.getId())) {
+        if (Objects.equals(project.getActiveDeploymentId(), d.getId()))
             throw ApiException.conflict("This deployment is live. Promote another deployment before deleting it.");
-        }
-        if (!d.getStatus().isFinished()) {
+
+        if (!d.getStatus().isFinished())
             throw ApiException.conflict("Deployment is still in progress");
-        }
+
         storage.deletePrefix(d.s3Prefix());
         deployments.delete(d);
     }
@@ -161,9 +156,8 @@ public class DeploymentService {
             d.markFailed("Interrupted by server restart");
             deployments.save(d);
         }
-        if (!stuck.isEmpty()) {
+        if (!stuck.isEmpty())
             log.warn("Marked {} interrupted deployments as FAILED", stuck.size());
-        }
     }
 
     private Deployment find(UUID id) {
@@ -179,14 +173,13 @@ public class DeploymentService {
     }
 
     private static void validateArchive(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
+        if (file == null || file.isEmpty())
             throw ApiException.badRequest("Upload a non-empty .zip file in the 'file' field");
-        }
+
         byte[] header = new byte[4];
         try (InputStream in = file.getInputStream()) {
-            if (in.readNBytes(header, 0, 4) != 4 || !Arrays.equals(header, ZIP_MAGIC)) {
+            if (in.readNBytes(header, 0, 4) != 4 || !Arrays.equals(header, ZIP_MAGIC))
                 throw ApiException.badRequest("File is not a zip archive");
-            }
         } catch (IOException e) {
             throw ApiException.badRequest("Could not read upload");
         }

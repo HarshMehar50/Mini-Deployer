@@ -72,8 +72,7 @@ public class DeploymentProcessor {
 
             SiteArchiveExtractor.ExtractedSite site;
             try (InputStream in = Files.newInputStream(archive)) {
-                site = new SiteArchiveExtractor(limits.maxFiles(), limits.maxUncompressedBytes())
-                        .extract(in, workDir);
+                site = new SiteArchiveExtractor(limits.maxFiles(), limits.maxUncompressedBytes()).extract(in, workDir);
             }
             String root = workDir.toAbsolutePath().normalize().relativize(site.siteRoot()).toString().replace('\\', '/');
             d.log("Found site root: /" + root + " (" + site.files().size() + " files, " + human(site.totalBytes()) + ")");
@@ -146,13 +145,13 @@ public class DeploymentProcessor {
             boolean goLive = !d.isPreviewOnly() && !superseded;
             d.markReady();
             d.log("Deployment ready in " + d.durationMillis() + " ms");
-            if (d.isPreviewOnly()) {
+            if (d.isPreviewOnly())
                 d.log("Preview only: promote it to make it live");
-            } else if (superseded) {
+             else if (superseded)
                 d.log("Not made live: a newer deployment finished first");
-            }
+
             deployments.save(d);
-            if (project != null && goLive) { // null: project deleted while deploying
+            if (project != null && goLive) {
                 project.setActiveDeploymentId(d.getId());
                 log.info("Project '{}' is now serving deployment {}", project.getSlug(), d.getId());
             }

@@ -13,13 +13,11 @@ const OFFLINE = 'Cannot reach the server. Is the backend running on port 8085?';
 
 const UNAUTHORIZED = 'minis3:unauthorized';
 
-/** Runs `callback` whenever a request is refused because the session is gone. Returns an unsubscribe function. */
 export function onUnauthorized(callback: () => void): () => void {
   window.addEventListener(UNAUTHORIZED, callback);
   return () => window.removeEventListener(UNAUTHORIZED, callback);
 }
 
-/** A 401 from /auth/* is just a wrong password, not a lost session. */
 function checkSession(path: string, status: number) {
   if (status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(UNAUTHORIZED));
 }
@@ -51,7 +49,6 @@ async function errorMessage(res: Response): Promise<string> {
   }
 }
 
-/** Uses XHR instead of fetch so we can report upload progress. */
 function upload(projectId: string, archive: Blob, fileName: string, message: string, live: boolean,
                 onProgress?: (fraction: number) => void): Promise<Deployment> {
   return new Promise((resolve, reject) => {

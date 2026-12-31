@@ -66,21 +66,20 @@ public class ApiTokenService {
             return Optional.empty();
         }
         Instant now = Instant.now();
-        // A fast hash is fine here: unlike a password, the secret has 256 random bits and cannot be guessed.
+
         ApiToken token = tokens.findByTokenHash(hash(secret)).filter(t -> !t.isExpired(now)).orElse(null);
-        if (token == null) {
+        if (token == null)
             return Optional.empty();
-        }
-        if (token.getLastUsedAt() == null || token.getLastUsedAt().plus(TOUCH_INTERVAL).isBefore(now)) {
+
+        if (token.getLastUsedAt() == null || token.getLastUsedAt().plus(TOUCH_INTERVAL).isBefore(now))
             tokens.touch(token.getId(), now);
-        }
+
         return users.findById(token.getUserId()).map(AuthUser::of);
     }
 
     private static String hash(String secret) {
         try {
-            return HexFormat.of().formatHex(
-                    MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

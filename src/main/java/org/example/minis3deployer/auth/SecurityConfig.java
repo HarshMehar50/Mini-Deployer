@@ -30,7 +30,6 @@ import java.io.IOException;
 @Configuration
 public class SecurityConfig {
 
-    /** How the user authenticated. API tokens cannot manage tokens, so a leaked one cannot mint replacements. */
     static final String SESSION = "SESSION";
     static final String TOKEN = "TOKEN";
 
@@ -77,19 +76,16 @@ public class SecurityConfig {
 
     static SecurityContext contextFor(AuthUser user, String method) {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                user, null, AuthorityUtils.createAuthorityList("ROLE_" + method)));
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, AuthorityUtils.createAuthorityList("ROLE_" + method)));
         return context;
     }
 
-    /** Same shape as the errors from GlobalExceptionHandler. Details are fixed strings, so need no escaping. */
     private static void writeProblem(HttpServletResponse res, HttpStatus status, String detail) throws IOException {
         res.setStatus(status.value());
         res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        if (status == HttpStatus.UNAUTHORIZED) {
+        if (status == HttpStatus.UNAUTHORIZED)
             res.setHeader("WWW-Authenticate", "Bearer");
-        }
-        res.getWriter().write("{\"title\":\"%s\",\"status\":%d,\"detail\":\"%s\"}"
-                .formatted(status.getReasonPhrase(), status.value(), detail));
+
+        res.getWriter().write("{\"title\":\"%s\",\"status\":%d,\"detail\":\"%s\"}".formatted(status.getReasonPhrase(), status.value(), detail));
     }
 }

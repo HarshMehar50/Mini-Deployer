@@ -27,16 +27,16 @@ public class S3Config {
                         .pathStyleAccessEnabled(s3.pathStyle())
                         .build());
 
-        if (StringUtils.hasText(s3.endpoint())) {
+        if (StringUtils.hasText(s3.endpoint()))
             builder.endpointOverride(URI.create(s3.endpoint()));
-        }
+
         return builder.build();
     }
 
     private AwsCredentialsProvider credentials(DeployerProperties.S3 s3) {
-        if (StringUtils.hasText(s3.accessKey()) && StringUtils.hasText(s3.secretKey())) {
+        if (StringUtils.hasText(s3.accessKey()) && StringUtils.hasText(s3.secretKey()))
             return StaticCredentialsProvider.create(AwsBasicCredentials.create(s3.accessKey(), s3.secretKey()));
-        }
+
         return DefaultCredentialsProvider.builder().build();
     }
 }

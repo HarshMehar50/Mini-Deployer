@@ -15,11 +15,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Routes requests for {slug}.{base-domain} (e.g. my-app.localhost:8080) to the project's live deployment,
- * Vercel-style, and preview--{id}.{base-domain} to one exact deployment. Requests to the bare base domain fall through to the API / dashboard.
- * Serving from the domain root means React/Vite builds with absolute asset paths (/assets/...) just work.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class SubdomainSiteFilter extends OncePerRequestFilter {
@@ -54,7 +49,6 @@ public class SubdomainSiteFilter extends OncePerRequestFilter {
         }
     }
 
-    /** "preview--{deployment id}" -> the id; empty for ordinary project slugs. */
     static Optional<UUID> previewId(String subdomain) {
         if (!subdomain.startsWith(DeployerProperties.Sites.PREVIEW_PREFIX)) {
             return Optional.empty();
@@ -66,7 +60,6 @@ public class SubdomainSiteFilter extends OncePerRequestFilter {
         }
     }
 
-    /** "my-app.localhost" -> "my-app"; anything else (bare domain, nested subdomains, IPs) -> null. */
     String slugFromHost(String host) {
         if (host == null) {
             return null;
