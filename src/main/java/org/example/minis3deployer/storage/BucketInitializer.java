@@ -23,19 +23,18 @@ public class BucketInitializer {
     @EventListener(ApplicationReadyEvent.class)
     public void init() {
         try {
-            if (storage.bucketExists()) {
+            if (storage.bucketExists())
                 log.info("Using existing S3 bucket '{}'", storage.bucket());
-            } else if (config.createBucket()) {
+             else if (config.createBucket())
                 storage.createBucket();
-            } else {
+             else {
                 log.warn("S3 bucket '{}' does not exist and deployer.s3.create-bucket=false", storage.bucket());
                 return;
             }
-            if (config.websiteHosting()) {
+            if (config.websiteHosting())
                 storage.enableWebsiteHosting();
-            }
         } catch (Exception e) {
-            // Don't kill the app: the dashboard should still load and report the storage problem.
+            // dashboard should still load and report the storage problem.
             log.error("Could not initialise S3 bucket '{}': {}", storage.bucket(), e.getMessage());
         }
     }

@@ -15,7 +15,6 @@ import java.util.Optional;
 
 /*
   Authenticates "Authorization: Bearer ms3_...". The result applies to this request only; no session is created.
-  Deliberately not a @Component: Spring Boot would then also register it outside the security filter chain.
  */
 class ApiTokenFilter extends OncePerRequestFilter {
 
@@ -30,8 +29,7 @@ class ApiTokenFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.regionMatches(true, 0, SCHEME, 0, SCHEME.length())) {
             chain.doFilter(request, response);

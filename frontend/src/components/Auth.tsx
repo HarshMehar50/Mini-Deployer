@@ -10,14 +10,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** The logged-in user. Only usable below <AuthGate>, which guarantees there is one. */
+// The logged-in user
 export function useAuth(): AuthContextValue {
   const value = useContext(AuthContext);
   if (!value) throw new Error('useAuth must be used inside AuthGate');
   return value;
 }
 
-/** Shows the login (or first-time setup) page until someone is logged in. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [error, setError] = useState<string | null>(null);

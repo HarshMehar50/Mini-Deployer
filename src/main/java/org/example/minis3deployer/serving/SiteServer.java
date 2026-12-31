@@ -45,7 +45,6 @@ public class SiteServer {
         this.sites = properties.sites();
     }
 
-    /** Serves the live deployment of the project with this slug. */
     public void serveProject(String slug, String rawPath, HttpServletRequest req, HttpServletResponse res) throws IOException {
         Optional<Project> project = projects.findBySlug(slug);
         if (project.isEmpty()) {
@@ -55,8 +54,7 @@ public class SiteServer {
         UUID activeId = project.get().getActiveDeploymentId();
         Optional<Deployment> active = activeId == null ? Optional.empty() : deployments.findById(activeId);
         if (active.isEmpty()) {
-            sendMessage(res, 404, "Nothing deployed yet",
-                    "“" + project.get().getName() + "” exists but has no live deployment yet.");
+            sendMessage(res, 404, "Nothing deployed yet", "“" + project.get().getName() + "” exists but has no live deployment yet.");
             return;
         }
         serveDeployment(active.get(), rawPath, req, res);
@@ -103,10 +101,6 @@ public class SiteServer {
         sendMessage(res, 404, "404 — Page not found", "/" + path + " does not exist in this deployment.");
     }
 
-    /*
-      Order of lookup for a request path:
-      exact file -> folder/index.html -> (SPA) index.html -> 404.html
-     */
     List<String> candidateKeys(String path) {
         List<String> keys = new ArrayList<>();
         boolean hasExtension = !ContentTypes.extension(path).isEmpty();
@@ -119,9 +113,9 @@ public class SiteServer {
                 keys.add(path + ".html");
             }
         }
-        if (sites.spaFallback() && !hasExtension && !keys.contains("index.html")) {
+        if (sites.spaFallback() && !hasExtension && !keys.contains("index.html"))
             keys.add("index.html");
-        }
+
         keys.add("404.html");
         return keys;
     }

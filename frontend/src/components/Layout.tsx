@@ -12,7 +12,7 @@ interface LayoutContext {
   system: SystemInfo | null;
 }
 
-/** Storage / routing info from GET /api/system, shared with every page. */
+// Storage / routing info from GET /api/system, shared with every page.
 export const useSystem = () => useOutletContext<LayoutContext>().system;
 
 export function Layout() {

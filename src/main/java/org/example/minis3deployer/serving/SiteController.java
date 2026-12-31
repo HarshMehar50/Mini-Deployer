@@ -21,8 +21,7 @@ import java.util.UUID;
 public class SiteController {
 
 
-    static final String SANDBOX = "sandbox allow-scripts allow-forms allow-modals allow-popups "
-            + "allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-presentation";
+    static final String SANDBOX = "sandbox allow-scripts allow-forms allow-modals allow-popups " + "allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-presentation";
 
     private final SiteServer siteServer;
 
@@ -53,10 +52,10 @@ public class SiteController {
         siteServer.servePreview(id, rest, req, res);
     }
 
-    /**
-     * Uploaded sites are untrusted code. The sandbox makes the browser treat them as a foreign origin, so the
-     * CORS rules on /api/** stop their scripts from reading or changing anything. The side effect is that
-     * localStorage, cookies and service workers are unavailable here; subdomain URLs are not restricted.
+    /*
+      Uploaded sites are untrusted code. The sandbox makes the browser treat them as a foreign origin, so the
+      CORS rules on /api/** stop their scripts from reading or changing anything. The side effect is that
+      localStorage, cookies and service workers are unavailable here; subdomain URLs are not restricted.
      */
     private static void isolate(HttpServletResponse res) {
         res.setHeader("Content-Security-Policy", SANDBOX);

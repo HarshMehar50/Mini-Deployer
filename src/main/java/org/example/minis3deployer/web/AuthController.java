@@ -60,7 +60,7 @@ public class AuthController {
         SecurityContextHolder.clearContext();
     }
 
-    /** Always a brand new session, so one planted before login (session fixation) is worthless. */
+    // Always a brand new session.
     private UserResponse startSession(AuthUser user, HttpServletRequest req, HttpServletResponse res) {
         endSession(req);
         contexts.saveContext(SecurityConfig.sessionContext(user), req, res);

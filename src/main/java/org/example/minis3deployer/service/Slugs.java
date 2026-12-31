@@ -20,9 +20,9 @@ public final class Slugs {
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")
                 .replaceAll("^-+|-+$", "");
-        if (s.length() > MAX_LENGTH) {
+        if (s.length() > MAX_LENGTH)
             s = s.substring(0, MAX_LENGTH).replaceAll("-+$", "");
-        }
+
         return s.isEmpty() ? "site" : s;
     }
 
@@ -34,12 +34,9 @@ public final class Slugs {
         return RESERVED.contains(slug);
     }
 
-    /** "my-app" -> "my-app-2", keeping within the max length. */
     public static String withSuffix(String base, int n) {
         String suffix = "-" + n;
-        String trimmed = base.length() + suffix.length() > MAX_LENGTH
-                ? base.substring(0, MAX_LENGTH - suffix.length()).replaceAll("-+$", "")
-                : base;
+        String trimmed = base.length() + suffix.length() > MAX_LENGTH ? base.substring(0, MAX_LENGTH - suffix.length()).replaceAll("-+$", "") : base;
         return trimmed + suffix;
     }
 }

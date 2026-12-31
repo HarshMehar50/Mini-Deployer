@@ -53,18 +53,18 @@ public class AccountService {
 
 
     public synchronized AuthUser register(String rawUsername, String password) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES)
             throw ApiException.badRequest("password: must be at most " + MAX_PASSWORD_BYTES + " bytes");
-        }
+
         String username = normalize(rawUsername);
         return transactions.execute(tx -> {
             boolean first = isFirstRun();
-            if (!first && !allowRegistration) {
+            if (!first && !allowRegistration)
                 throw new ApiException(HttpStatus.FORBIDDEN, "Registration is closed on this server");
-            }
-            if (users.existsByUsername(username)) {
+
+            if (users.existsByUsername(username))
                 throw ApiException.conflict("Username '" + username + "' is already taken");
-            }
+
             User user = users.saveAndFlush(new User(username, passwords.encode(password)));
             if (first) {
                 int adopted = projects.assignUnowned(user.getId());
@@ -80,7 +80,6 @@ public class AccountService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many failed attempts. Try again in 15 minutes.");
         }
         User user = users.findByUsername(username).orElse(null);
-        // Always check a hash, so response time does not reveal which usernames exist.
         boolean matches = passwords.matches(password, user == null ? dummyHash : user.getPasswordHash());
         if (user == null || !matches) {
             throttle.failed(address, username);

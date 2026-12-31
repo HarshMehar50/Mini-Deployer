@@ -3,7 +3,6 @@ import { api, errorText } from '../api';
 import { useInterval } from '../lib/hooks';
 import { isInProgress, type DeploymentStatus } from '../types';
 
-/** Deployment log, refreshed every second while the deployment is still running. */
 export function LogView({ deploymentId, status }: { deploymentId: string; status: DeploymentStatus }) {
   const [logs, setLogs] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

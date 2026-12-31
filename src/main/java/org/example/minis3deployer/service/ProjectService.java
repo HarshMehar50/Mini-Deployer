@@ -53,19 +53,17 @@ public class ProjectService {
         String slug;
         if (StringUtils.hasText(request.slug())) {
             slug = request.slug().trim().toLowerCase();
-            if (!Slugs.isValid(slug)) {
-                throw ApiException.badRequest(
-                        "Slug must be 1-40 characters of a-z, 0-9 and single hyphens, and cannot start or end with a hyphen");
-            }
-            if (Slugs.isReserved(slug)) {
+            if (!Slugs.isValid(slug))
+                throw ApiException.badRequest("Slug must be 1-40 characters of a-z, 0-9 and single hyphens, and cannot start or end with a hyphen");
+
+            if (Slugs.isReserved(slug))
                 throw ApiException.badRequest("Slug '" + slug + "' is reserved");
-            }
-            if (projects.existsBySlug(slug)) {
+
+            if (projects.existsBySlug(slug))
                 throw ApiException.conflict("Slug '" + slug + "' is already taken");
-            }
-        } else {
+        } else
             slug = uniqueSlug(Slugs.fromName(request.name()));
-        }
+
         Project project = projects.save(new Project(CurrentUser.id(), request.name().trim(), slug));
         log.info("Created project '{}' ({})", project.getName(), slug);
         return toResponse(project);

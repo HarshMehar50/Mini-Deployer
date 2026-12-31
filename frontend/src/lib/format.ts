@@ -28,7 +28,7 @@ export function formatDuration(ms: number | null | undefined): string {
   return s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
 }
 
-/** "http://my-app.localhost:8080/" -> "my-app.localhost:8080" */
+// "http://my-app.localhost:8080/" -> "my-app.localhost:8080"
 export function hostOf(url: string): string {
   try {
     return new URL(url).host;
@@ -39,7 +39,6 @@ export function hostOf(url: string): string {
 
 export const shortId = (id: string) => id.slice(0, 8);
 
-/** Same rules as the backend's Slugs.fromName, for a live preview while typing. */
 export function slugify(name: string): string {
   const s = name
     .normalize('NFD')

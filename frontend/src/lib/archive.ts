@@ -8,13 +8,11 @@ export interface PickedFile {
 export interface PreparedArchive {
   blob: Blob;
   name: string;
-  /** Number of files in the folder, when the archive was built in the browser. */
   fileCount: number | null;
 }
 
 const IGNORED = [/(^|\/)node_modules\//, /(^|\/)\.git\//, /(^|\/)\.DS_Store$/, /(^|\/)Thumbs\.db$/];
 
-/** Reads every file from a drag-and-drop, descending into dropped folders. */
 export async function filesFromDrop(items: DataTransferItemList): Promise<PickedFile[]> {
   const entries = Array.from(items)
     .filter((i) => i.kind === 'file')
@@ -42,14 +40,12 @@ async function walk(entry: FileSystemEntry, prefix: string, out: PickedFile[]): 
   }
 }
 
-/** Files from <input type="file" webkitdirectory>. */
 export function filesFromFolderInput(list: FileList): PickedFile[] {
   return Array.from(list).map((file) => ({ path: file.webkitRelativePath || file.name, file }));
 }
 
-/**
- * Turns whatever the user picked into one zip:
- * a single .zip is used as-is, anything else (a folder, loose files) is zipped in the browser.
+/*
+  Turns whatever the user picked into one zip: a single .zip is used as-is, anything else is zipped in the browser.
  */
 export async function prepareArchive(files: PickedFile[]): Promise<PreparedArchive> {
   if (files.length === 1 && files[0].file.name.toLowerCase().endsWith('.zip')) {

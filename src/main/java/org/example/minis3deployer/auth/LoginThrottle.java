@@ -32,9 +32,9 @@ public class LoginThrottle {
     }
 
     void failed(String address, String username) {
-        if (failures.size() >= MAX_ENTRIES) {
+        if (failures.size() >= MAX_ENTRIES)
             failures.values().removeIf(Failures::expired);
-        }
+
         failures.compute(key(address, username), (k, f) ->
                 f == null || f.expired() ? new Failures(1, Instant.now()) : new Failures(f.count() + 1, f.since()));
     }

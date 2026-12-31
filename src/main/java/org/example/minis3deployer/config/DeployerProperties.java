@@ -16,7 +16,6 @@ public record DeployerProperties(
 ) {
 
     public record Auth(
-            /* Let anyone sign up. The very first account can always be created. */
             @DefaultValue("false") boolean allowRegistration
     ) {
     }
@@ -38,7 +37,7 @@ public record DeployerProperties(
             @DefaultValue("http") String scheme,
             @DefaultValue("8080") int publicPort,
             @DefaultValue("true") boolean spaFallback,
-            /* Where the React dashboard lives; linked from the site error pages. */
+            /* React dashboard lives; linked from the site error pages. */
             @DefaultValue("http://localhost:5173") String dashboardUrl
     ) {
         public static final String PREVIEW_PREFIX = "preview--";
@@ -56,8 +55,7 @@ public record DeployerProperties(
         }
 
         private String portSuffix() {
-            boolean defaultPort = ("http".equals(scheme) && publicPort == 80)
-                    || ("https".equals(scheme) && publicPort == 443);
+            boolean defaultPort = ("http".equals(scheme) && publicPort == 80) || ("https".equals(scheme) && publicPort == 443);
             return defaultPort ? "" : ":" + publicPort;
         }
     }

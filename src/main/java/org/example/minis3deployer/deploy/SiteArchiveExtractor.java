@@ -27,7 +27,6 @@ public class SiteArchiveExtractor {
         this.maxUncompressedBytes = maxUncompressedBytes;
     }
 
-    /** A file of the site, relative to the site root, using forward slashes. */
     public record SiteFile(String relativePath, Path path, long size) {
     }
 
@@ -74,9 +73,8 @@ public class SiteArchiveExtractor {
             throw new InvalidArchiveException("Corrupt zip archive: " + e.getMessage());
         }
 
-        if (count == 0) {
+        if (count == 0)
             throw new InvalidArchiveException("Archive is empty or is not a valid zip file");
-        }
 
         Path siteRoot = findSiteRoot(target).orElseThrow(() -> new InvalidArchiveException(
                 "No index.html found. Upload the build output folder (e.g. dist/ or build/) as a zip."));
@@ -94,10 +92,6 @@ public class SiteArchiveExtractor {
         return new ExtractedSite(siteRoot, files, siteBytes);
     }
 
-    /**
-     * index.html at the archive root wins; otherwise the shallowest index.html
-     * (handles zips that wrap everything in a "dist/" or "my-app/build/" folder).
-     */
     static Optional<Path> findSiteRoot(Path dir) throws IOException {
         if (Files.isRegularFile(dir.resolve("index.html"))) {
             return Optional.of(dir);
@@ -111,10 +105,7 @@ public class SiteArchiveExtractor {
     }
 
     private static boolean isJunk(String name) {
-        return name.startsWith("__MACOSX/")
-                || name.endsWith(".DS_Store")
-                || name.endsWith("Thumbs.db")
-                || name.contains("/.git/") || name.startsWith(".git/");
+        return name.startsWith("__MACOSX/") || name.endsWith(".DS_Store") || name.endsWith("Thumbs.db") || name.contains("/.git/") || name.startsWith(".git/");
     }
 
     public static class InvalidArchiveException extends RuntimeException {
